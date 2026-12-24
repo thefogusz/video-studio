@@ -1,95 +1,125 @@
-# Sound: sources, spotting, mix, and checking it without ears
+# Sound: effects, ambience, music, mix
 
-Picture is half the film. Most code-made videos fail on sound: effects with nothing on screen causing them, music
-on top of a silent world, hits that bury the word they answer, clicks at every cut. The agent cannot hear, so
-every decision here is derived from the picture code and checked with measurements (and earshot, if installed).
+You cannot hear. Everything here is decided from the picture and checked by measuring. Say so in the report, and ask
+the user to listen once.
 
-## 1. Sources: decide real vs generated with the user first
+## What gets a sound
 
-Ask once: does the brief want **real recorded / professionally produced sound**, or is a designed synthetic
-palette fine? Story and documentary work often wants the first; a tech launch film may want the second.
+Run `studio events my-film` first: it lists cuts, things that appear, moves with their fastest moment, and stops. A
+sound needs one of these as its reason.
 
-| Source | Use | Licence |
-|---|---|---|
-| The user's shared asset bank (if they keep one) | first look; already reviewed | recorded per file |
-| Artlist / Epidemic / other paid libraries (Artlist has an MCP) | ambience, foley, hits, music for monetised channels | per subscription; log each file in `sfx/SOURCES.md`. Artlist links returned 403 after ~25 downloads a day: fetch the essentials first |
-| Freesound | gaps | CC0 or CC BY only (credit it); skip NC |
-| Sonniss GDC bundles | hits, foley, ambience | free, no attribution; multi-GB, ask before downloading |
-| Generative SFX / music (ElevenLabs, etc.) | fast drafts, sounds no library has | paid; output can read synthetic: gate it |
-| earshot `sfx` / `kit` bank, `forge` | UI / launch-film sounds made in code | only when synthetic is acceptable |
-| BBC Sound Effects | personal / research only | RemArc licence is non-commercial |
-| Music from YouTube / Spotify | never | not licensed for delivery |
+- **Few.** Of 39 launch and motion films measured by earshot's author, those led by music carry two to five effects.
+  Most cuts are silent. Limits that keep a short film clean: two whooshes and one riser in 30 s, one big hit every
+  40 s.
+- **Something that happens, not something that is there.** A stick goes into sand, a page turns, a light dies. Not every
+  word, not every title.
+- **The hit after a stop.** Music that stops 0.15 to 0.5 s before the reveal does more than a louder hit.
+- **Never on top of the key word.** Place a hit in the gap before or after it: `"at": "hook.end + 0.05"`.
+- No bells, marimbas or chimes as effects: they fight with the music's key.
+- A place has a sound of its own: one bed per location, quiet, changing with the cut or 0.2 to 0.5 s before it.
+- End on something: the last chord, the logo's hit. Not a fade into nothing.
 
-Keep a **shared bank** across projects (folder + `bank.json` with source, licence, gate scores): a sound that
-passed review once is reused instead of regenerated.
+## Write it into timeline.json
 
-## 2. Gate every file (earshot)
-
-[earshot](https://github.com/Leonxlnx/earshot) (MIT, CPU, CLI + Python + MCP) gives the agent measurements of what
-a sound is. Install (tell the user: ~1.1 GB of models):
-```bash
-git clone https://github.com/Leonxlnx/earshot && cd earshot && python3 -m venv .venv
-# macOS/Linux: PY=.venv/bin/python   Windows: PY=.venv/Scripts/python
-$PY -m pip install torch --index-url https://download.pytorch.org/whl/cpu   # macOS: plain `pip install torch`
-$PY -m pip install -e ".[mcp]" && $PY -m earshot doctor --load
-```
-Keep ONE install per machine and point every project at it. Many calls → one Python script or the MCP server
-(models load once). Windows: `PYTHONUTF8=1`, `EARSHOT_THREADS=2-3`.
-
-Per file: `find` the best trim → `describe` it → `match` z ≥ 3 for what it should be (with realistic `--alts`, e.g.
-whistle vs kettle) → `realness` on the trim when the brief wants real sound. Failed files: re-source or drop.
-Measured once: hounds were heard as insects, a police whistle as a kettle, a bell matched at z 1.6 and was dropped.
-
-## 3. Spotting from the picture code
-
-Get the visual events from the page itself (`scripts/extract_events.mjs film.html events.json`: cuts, appear /
-vanish, moves, strokes being drawn), then write a spotting table into the mixer (shot, in, out, place, what
-moves) instead of placing sounds from memory. How dense, how many hits, music over or under the world: those are
-style choices for the brief (one tested set is in `preset-narrated-reel.md`).
-
-Technical rules that hold for any style:
-- **Trim every one-shot.** A 120 s ambience file placed as a short event ran under a whole film and was heard as
-  a music bug. `x[:int(sec*SR)]` + fade, always.
-- **Cue times are event times:** whooshes align on their peak, risers on their end, impacts on their attack
-  (measured, not the file start). Write that time into `cues.json` with `align` (`onset` / `peak` / `end` /
-  `bed`), or every checker reports false misses.
-- Ambience beds that change with a cut usually start 0.2–0.5 s before it (sound leads picture).
-- A hit on a key word buries the word: use word times from the timeline to place hits in gaps.
-
-## 4. Mix and master
-
-- Voice always wins: duck music 12–18 dB under speech with an envelope follower (or `sidechaincompress`).
-- A deterministic numpy mixer (place clips by time, duck, write stems + `cues.json`) is reproducible and cheap
-  to re-run; vectorise the envelope (a per-sample Python loop took 50 s for 2.5 min).
-- Master: two-pass loudnorm to -14 LUFS for social, TP -2.0 in the WAV so the AAC upload stays ≤ -1.0 dBTP;
-  check the encoded MP4, not only the WAV. A late addition (a sting) is lowered on its own, never the whole master.
-- earshot's critique flags an ending far quieter than the body (a 5 s fade into silence scored "major"); end on a
-  sound if the brief allows.
-
-## 5. Check before anyone listens
-
-```bash
-node <skill-dir>/scripts/extract_events.mjs film.html events.json
-python <skill-dir>/scripts/check_sfx.py --cues mix/cues.json --events events.json --stems mix/stems [thresholds]
-earshot timeline out/film.mp4 --cues mix/cues.json      # every cue OK or "near" (≤ 100 ms); fix NO HIT / CHECK
-earshot critique mix/master.wav                          # scorecard; run it BEFORE the full picture render
-```
-- `check_sfx.py` measures orphans (effects with no picture event), hit count and spacing, density during
-  narration, voice clarity per line and ambience vs music. Its default thresholds are the narrated-reel preset;
-  pass your own for other styles.
-- Sync: sound onset within -20 / +40 ms of the event frame; fail beyond -40 / +60 ms (EBU R37). Hits 0 to +1 frame.
-- Run the critique before the full render: a problem found after a long render started costs the whole render.
-
-Without earshot, check sync from waveforms around each cut:
-```bash
-ffmpeg -ss 2.8 -t 0.6 -i out.mp4 -filter_complex "showwavespic=s=1200x200" -frames:v 1 work/wave_cut3.png
+```json
+"sfx": [
+  { "id": "stick", "at": "ask:ปัก", "make": "a wooden stick thrust into dry sand" },
+  { "id": "turn", "at": "flip", "align": "peak", "make": "a slow heavy whoosh", "gain": -3 },
+  { "id": "tick", "at": ["right", "left"], "make": "one soft tick of a mechanical clock" },
+  { "id": "gong", "at": "end - 2", "make": "a deep temple gong struck once", "with": "codex", "length": 6 }
+],
+"beds": [ { "id": "desert", "from": "s2", "to": "s3", "make": "a light dry wind over sand dunes" } ],
+"music": [ { "id": "theme", "score": { "mood": "curious", "end": "last.end + 0.3" } } ]
 ```
 
-## 6. Placing a few effects with ffmpeg only
+| Field | |
+|---|---|
+| `at` | a time, or a list of times. A repeated sound is shifted in pitch a little each time (`"vary": false` stops that) |
+| `align` | which moment of the sound lands on the time: `onset` its attack (default), `peak` its crest (whooshes, on the fastest frame), `end` (risers, on the cut), `start` |
+| `gain`, `pitch`, `cut` | dB; semitones; seconds to keep |
+| `offscreen` | `true` when nothing on screen causes it, on purpose |
+| `make`, `with`, `length`, `design`, `seed` | what `studio sfx` is to make: the words, the maker (`earshot` or `codex`), seconds, one of earshot's designs by name, another take |
+| beds: `from`, `to`, `in`, `out`, `skip` | a shot or a time; fades and what to leave out at the front, in seconds. Beds repeat without a seam |
+| music: `file`, `from`, `to`, `skip`, `loop` | a recording of your own instead of a `score` |
 
-```bash
-ffmpeg -i video.mp4 -i whoosh.wav -i hit.wav -filter_complex \
- "[1:a]adelay=2400|2400,volume=0.6[w];[2:a]adelay=3000|3000,volume=0.9[h];[0:a][w][h]amix=inputs=3:duration=first:normalize=0[a]" \
- -map 0:v -map "[a]" -c:v copy out/sfx_v001.mp4
+A file you put at `audio/sfx/<id>.wav` (or `audio/music/<id>.wav`) yourself is used as it is and never replaced.
+
+## Where sounds come from
+
+`studio sfx my-film` makes what the lists describe, and `audio/sounds.json` records where each one came from. A sound the
+film no longer uses is marked `unused` there.
+
+1. **earshot** (default: offline, free, no credit needed). 922 designs learned from public-domain recordings or built
+   from them: footsteps, doors, paper, cloth, water, metal, switches, animals, crowds, weather beds, film and interface
+   sounds. Ask in English, the thing first, then how: "a heavy wooden door falling shut, far away". One thing for each
+   sound: "a breeze with birds" came back as a breeze alone. Read the answer: the design it took, its length, its peak.
+   Takes of one design differ (a whoosh came out 0.4 s and 2.8 s long): `"length": 0.5` settles that. `studio sfx
+   --search "wooden door"` lists the designs, for `"design"`. When the answer says it makes no such thing and gives the
+   nearest, the file is a stand-in: say so, or go on to 2.
+2. **Codex** (`"with": "codex"`). The Sound plugin of OpenAI's Codex app makes any sound you can describe, up to 3
+   minutes long, also instrumental music. It runs on the user's ChatGPT plan and uses up its limits; it takes minutes, so run
+   it in the background, all sounds of a film in one go. Needs the Codex app, signed in, with the Sound plugin on. When
+   the limit is reached the command says when it opens again; `studio sfx my-film --offline` fills in with earshot until
+   then. Its files carry an inaudible watermark (SynthID).
+3. **The user's own library** or a paid one (Artlist, Epidemic): ask first, note the licence per file.
+4. **Free libraries:** Freesound (CC0, or CC BY with credit; never NC), Sonniss GDC bundles (large), Mixkit. YouTube and
+   Spotify rips never. BBC Sound Effects are for personal and research use only.
+5. **Chip sounds:** ZzFX, jsfxr, ChipTone, when the picture is a game.
+
+Ask once per film whether made sounds are fine or the user wants recordings: a documentary often wants recordings, a tech
+launch does not care.
+
+## Music
+
+`studio score my-film` composes it in code on the film's own clock: nothing to license, nothing to pay, and it lands on
+the cuts.
+
+```json
+"score": { "mood": "tense", "end": "last.end + 0.3",
+           "sections": [ { "at": 0, "level": 1 }, { "at": "s2", "level": 2 }, { "at": "s4", "level": 3 },
+                         { "at": "reveal - 0.4", "level": 0 }, { "at": "reveal", "level": 4 } ] }
 ```
-`adelay` is milliseconds per channel; `normalize=0` stops amix lowering everything. Fade every edit a few ms.
+
+- Moods: curious, warm, tense, playful, drive, wonder. Levels: 0 stop, 1 pad, 2 + figure, 3 + bass and light drums,
+  4 everything. Each section starts on a downbeat exactly at its time, because the tempo bends slightly between them.
+- Change level where the story turns, two to four times in a minute. Level 0 just before the reveal.
+- `chords`, `melody`, `bpm` and `seed` make it yours: `"melody": ["A4 . . C5 . . E5 .", "D5 . C5 . A4 . . ."]`.
+- It is a film bed, not a song. For a song: the user's own track, a licensed one, `"with": "codex"`, or a paid
+  service after they agreed to the price.
+
+## Mix
+
+`studio mix my-film` writes `build/mix.wav`, stems for an editor, and `build/mix.json`. `render` and `preview` run it
+themselves. Every line of speech is brought to one loudness, music steps back 9 dB while someone speaks and makes room
+where consonants live, the whole goes to -14 LUFS with true peaks under -1.5 dB.
+
+Defaults, changed in `"mix"`: `voice` -17, `sfx` -20, `beds` -34, `music` -26 (LUFS), `duck` -9 dB, `target` -14,
+`peak` -1.5 dBTP. -14 suits TikTok, Reels, Shorts and YouTube; -16 a podcast.
+
+Read what it prints:
+- "stands only 6 dB above the rest": the line drowns. Lower the music or move the effect.
+- "effect ... is silent", "missing file": fix before anything else.
+- `studio events` then checks the effects against the picture: ORPHAN has no event within 0.1 s, and hints say when
+  effects crowd the voice or music hides the place.
+
+## Check by measuring
+
+`studio verify` measures loudness, peaks, drop-outs, the step between sound and picture, and transcribes the voice out
+of the finished mix. When the user has earshot with its listening models (`pip install "earshot[listen]"`, about 1.1 GB,
+ask first), it can say what a sound is heard as:
+
+```
+earshot describe audio/sfx/stick.wav          what it is heard as
+earshot timeline out/film_v001.mp4            events in the sound against cuts in the picture
+```
+
+A sound that is heard as something else is remade, not explained away.
+
+## Without a film project
+
+```
+ffmpeg -i video.mp4 -i whoosh.wav -i hit.wav -filter_complex "[1:a]adelay=2400:all=1,asetpts=N/SR/TB,volume=0.6[w];[2:a]adelay=3000:all=1,asetpts=N/SR/TB,volume=0.9[h];[0:a][w][h]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.84:level=0:latency=1[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k out.mp4
+```
+
+`adelay` counts milliseconds. `normalize=0` keeps `amix` from turning everything down. Loudness is set last, in two
+passes (`footage.md`).

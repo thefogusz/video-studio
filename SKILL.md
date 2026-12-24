@@ -1,191 +1,139 @@
 ---
 name: video-studio
 description: >-
-  All-in-one video studio: direction, editing, animation, sound. Acts as
-  creative/art/film director (concept, style bible, shot list, storyboard,
-  critique), then cuts with ffmpeg/auto-editor, recuts talking heads, makes
-  Whisper captions, animates with HTML+GSAP, Remotion, Lottie or Manim, 2.5D
-  parallax for illustrations, TTS narration, generated images, SFX/music with
-  earshot checks, parallel render + QA scans, platform publishing copy, and
-  NLE handoff. Use whenever the user wants to edit, trim, join, resize,
-  subtitle, animate or render a video, or make motion graphics, a logo reveal,
-  kinetic type, an explainer, an ad, a narrated story short, a
-  Reel/Short/TikTok — even if they name no tool.
-  Thai triggers: ตัดต่อ, ตัดคลิป, ต่อคลิป, ทำซับ, ใส่ซับ, ตัดช่วงเงียบ,
-  ทำแอนิเมชัน, โมชันกราฟิก, ทำวิดีโอ, เรนเดอร์, คลิปสั้น, ตัวหนังสือวิ่ง,
-  กำกับ, ไดเรกชัน, อาร์ตไดเรกชัน, สตอรี่บอร์ด, ช็อตลิสต์, ซาวด์, เอฟเฟกต์เสียง,
-  เสียงพากย์, คลิปเล่าเรื่อง, พารัลแลกซ์, ภาพวาดขยับ, ฮุก, ปกคลิป, แคปชันโพสต์.
+  Use when the user wants to make, direct, edit, cut, caption, animate, voice,
+  score, render or check a video, even if they name no tool: narrated
+  Reels/Shorts/TikToks, story films, explainers, ads, motion graphics, kinetic
+  type, logo reveals, talking-head recuts, silence removal, subtitles (Thai
+  included), 9:16 reformatting, sound effects, music or voice-over for a film,
+  small 3D props, moving illustrations (2.5D parallax), storyboards, shot
+  lists, checking a finished file, or a handoff to Premiere, Resolve, Final
+  Cut or After Effects. Thai triggers: ทำวิดีโอ, ทำคลิป, คลิปสั้น,
+  คลิปเล่าเรื่อง, ตัดต่อ, ตัดคลิป, ต่อคลิป, ตัดช่วงเงียบ, ทำซับ, ใส่ซับ, แอนิเมชัน,
+  โมชันกราฟิก, ตัวหนังสือวิ่ง, เรนเดอร์, กำกับ, อาร์ตไดเรกชัน, สตอรี่บอร์ด, ช็อตลิสต์,
+  ซาวด์, เอฟเฟกต์เสียง, เพลงประกอบ, เสียงพากย์, พารัลแลกซ์, ภาพวาดขยับ, ฮุก,
+  ปกคลิป, แคปชันโพสต์.
 ---
 
-# Video Studio — editing + animation
+# Video Studio
 
-This skill is a router plus a shared discipline. First decide *what kind of
-video work* this is, then read only the matching reference file, then follow
-the shared workflow below. The shared workflow is what keeps edits
-reproducible and stops "it's done" claims that aren't true.
+A film is a folder with one clock. `timeline.json` names every moment once; the picture (a web page), the captions,
+the effects and the music all read their times from it, so a new voice take moves everything. The page can be put at
+any moment, so every frame can be looked at before it is rendered.
 
-## 0. Direct before you build (original work only)
+`studio` below stands for `node "<folder of this file>/scripts/studio.mjs"`. `studio help <command>` prints a
+command's options: read it before the first use of that command. The files in `references/` are the craft.
 
-For anything original — an ad, launch film, brand video, motion piece,
-explainer — or when a result "looks generic/AI-made", read
-`references/direction.md` first: creative idea from the subject (not the
-category), a style bible (palette, type, composition, motion tone), a shot
-list/storyboard, and a director's review at the end. Plan sound at the same
-time (`references/sound.md`). Skip this for mechanical edits like trimming,
-resizing or subtitling an existing video.
+## First use on a machine
 
-## 1. Pick the technique
+`studio doctor` lists what is there, what is missing and the command that adds it. It needs Node 20.11+, Python 3.11+
+and a full ffmpeg build. `studio setup` puts the rest into `~/.video-studio`: 770 MB, `--thai` 370 MB more, `--all`
+1.5 GB. Tell the user the size and the place, and wait for a yes before running it. `VIDEO_STUDIO_HOME` moves it to
+another drive.
 
-| The user wants… | Technique | Read |
+## Pick the route
+
+| The user wants | Do | Read |
 |---|---|---|
-| Concept, art direction, hook, shot list, storyboard, critique of a cut | Direction | `references/direction.md` |
-| Music, SFX, ambience, sync of sound to picture, checking what the audio sounds like | Sound (+ earshot) | `references/sound.md` |
-| Narration: script, TTS voice, takes, timing | Voice-over | `references/voiceover.md` |
-| Stills / illustrations / generated images that must feel alive (story, history, explainer channels) | 2.5D parallax on HTML+GSAP | `references/parallax-2.5d.md` |
-| Generating the images themselves (cost, consistency, "looks AI") | Image generation | `references/ai-images.md` |
-| Final checks, cover, platform captions/descriptions, clean-up | Delivery | `references/delivery.md` |
-| A ready-made style for narrated story Reels/Shorts (hook, voice, look, sound, copy) — optional, offer it, never impose it | Preset | `references/preset-narrated-reel.md` |
-| Trim, join, resize, re-encode, speed, audio level, 9:16 from 16:9 | ffmpeg | `references/ffmpeg-cutting.md` |
-| Remove silences / dead air automatically | auto-editor (or ffmpeg silencedetect) | `references/ffmpeg-cutting.md` §Silence |
-| Clean up a person talking to camera: fillers, retakes, jump cuts, punch-ins | transcript-driven recut | `references/talking-head.md` |
-| Subtitles, burned-in captions, word-by-word karaoke captions | Whisper + SRT/ASS | `references/captions.md` |
-| Motion graphics, kinetic type, logo reveal, promo/ad, lower thirds, data callouts | HTML + GSAP rendered to video | `references/html-gsap-motion.md` |
-| Same, but the user works in React or wants a reusable parametric template | Remotion | `references/remotion.md` |
-| Animation that must play inside an app/website, or go to After Effects later | Lottie JSON | `references/lottie.md` |
-| Math, science, diagrams, step-by-step teaching animation | Manim | `references/manim.md` |
-| Finish in Premiere / Resolve / After Effects / CatCut, or round-trip with an editor | XML/EDL handoff | `references/nle-handoff.md` |
+| A film from nothing: narrated Reel, story, explainer, ad, kinetic type, logo | "Make a film" below | `direction.md`, then `film.md` |
+| Their footage tightened, trimmed, joined, made vertical, sped up | "Cut footage" below | `footage.md` |
+| Subtitles on a finished video | `transcribe`, `captions` | `captions.md` |
+| A script read aloud, a take cut into lines | `voice`, `align` | `voiceover.md` |
+| Anything with Thai text or speech | | `thai.md` |
+| Effects, ambience, music, a mix | `sfx`, `score`, `mix` | `sound.md` |
+| A small 3D object (instead of Blender) | `3d` | `3d.md` |
+| Launch-film type, shader transitions (instead of After Effects) | `cinetic` | `cinetic.md` |
+| Paintings, photos or generated stills that move | a film | `parallax-2.5d.md` |
+| The pictures themselves generated | | `ai-images.md` |
+| A React template with many variants | Remotion | `remotion.md` |
+| An animation file for an app or a site | Lottie | `lottie.md` |
+| Equations, graphs, algorithms | Manim | `manim.md` |
+| To finish in Premiere, Resolve, Final Cut, After Effects | `recut --xml`, stems, `--alpha` | `nle-handoff.md` |
+| A file checked, a cover, post text, a clean-up | `verify` | `delivery.md` |
+| A ready style for narrated story Reels (offer it, never impose it) | | `preset-narrated-reel.md` |
 
-Mixed jobs are normal (e.g. talking-head recut → captions → animated intro →
-9:16 export). Chain the references in that order: **direction first (if
-original), then cut, then graphics, then sound/SFX, then captions, then the
-final format/loudness pass.** Captions go late because every cut shifts their
-timing. A narrated film made from images runs: direction → voice-over →
-timeline → images → 2.5D film → sound → QA → render → delivery; the voice
-comes before pictures because its timing is the film's clock.
+A plain trim, resize or join needs only `footage.md`: skip direction. Mixed jobs go in this order: direction, voice,
+picture, cut, sound, captions, final check. Every cut moves what comes after it.
 
-How to choose between the animation engines when more than one fits:
-- **HTML+GSAP** — fastest to iterate, best for typography and flat/vector
-  motion design, anything that looks like a modern web ad. Default choice.
-- **Remotion** — choose when the user already uses React, needs data-driven
-  batches (100 personalised videos), or wants a template with props.
-- **Lottie** — choose only when the *deliverable* is an animation file for an
-  app/web, not a video. Lottie files are tiny and scalable but hand-writing
-  them is error-prone, so keep shapes simple.
-- **Manim** — choose for equations, graphs, geometry, algorithm walk-throughs.
-- **After Effects (via CatCut or Higgsfield `ae_*` tools)** — choose when the
-  user has AE and wants an editable project, or needs AE-only effects.
+## Make a film
 
-If a more specific skill or tool is installed, prefer it for the deep work and
-use this skill for routing and discipline: the `ffmpeg` skill for complex
-ffmpeg pipelines, the CatCut MCP / `catcut-editor` for AE-based projects,
-Higgsfield `pr_*`/`ae_*` MCP tools for driving a live Premiere/After Effects,
-and official `hyperframes` / `remotion-*` skills if present.
+1. **Story.** `direction.md`: one idea, the last line, the script, a shot list. When it is the user's story or brand,
+   show the script and one still of the look before building the rest.
+2. **Folder.** `studio new my-film --lang th --size 1080x1920 --fps 30`. Write the script into `voice.lines` in
+   `timeline.json`: one thought a line, each with an `id`.
+3. **Voice.** `studio voice my-film` speaks the lines with the computer's own voice and finds the time of every word.
+   It is a stand-in for timing. The real take goes to `audio/voice/<id>.wav`, or `--take one-long-file.wav`.
+4. **Clock.** Hang `shots` and `marks` on words: `"at": "hook:เงา - 0.1"`. `studio timeline my-film --captions` prints
+   every time and every caption: fix bad caption breaks here, with a `|` in the line.
+5. **Picture.** `studio font "Prompt:wght@500;800" my-film`, then `film.html`, `film.css`, `film.js` (`film.md`).
+6. **Look.** `studio stills my-film`, and open the sheet it names. `--around "hook:เงา"` shows a move frame by frame,
+   `--phone` what a phone shows. Fix and look again until nothing on the sheet needs an excuse.
+7. **Sound.** `studio events my-film` lists what happens on screen: that is where effects belong. Describe effects,
+   beds and music in `timeline.json`, then `studio sfx my-film`, `studio score my-film` and `studio mix my-film`
+   (`sound.md`).
+8. **Scan.** `studio qa my-film --fps 30` and `studio events my-film --sounds`. Fix every line that starts with a word
+   in capitals; read the hints.
+9. **Show.** `studio preview my-film` (run it in the background) plays it with sound. The user clicks on the picture
+   to leave notes in `notes.json`; `studio stills my-film --notes` photographs them.
+10. **Render.** `studio render my-film --draft` to judge motion, then without `--draft`: `my-film/out/film_v001.mp4`.
+    Late change: `studio render my-film --from s3 --to s4 --into film_v001.mp4` draws only that part again, copies
+    every other frame from the film named, and writes the next version.
+11. **Verify.** `studio verify my-film`, then look at `studio stills my-film/out/film_v001.mp4 --every 1`.
+12. **Hand over** the file, the project folder, what was checked and what was not (`delivery.md`). With the computer's
+    stand-in voice it is a draft, and `verify` says so: name the lines that still need a real voice.
 
-## 2. Shared workflow (all techniques)
+## Cut footage
 
-1. **Brief before tools.** Pin down: platform and aspect ratio (9:16, 1:1,
-   16:9), duration, fps, language of captions, brand colours/fonts, and where
-   the output goes. If the user gave a reference video or storyboard, read it
-   first. Ask only for what you cannot sensibly default; otherwise state the
-   defaults you chose (1080×1920 @30fps for Shorts/Reels/TikTok, 1920×1080
-   @30fps otherwise, H.264 + AAC, -14 LUFS for social).
-2. **Probe every source** with `ffprobe` before cutting: fps (and whether it is
-   variable), resolution, rotation metadata, audio channels/sample rate,
-   duration. Mismatched fps or VFR phone footage is the #1 cause of drift and
-   stutter — normalise it first (see ffmpeg reference).
-3. **Never touch the originals.** Work in `work/`, render to `out/` with a new
-   versioned name each time (`v001`, `v002` …). Never overwrite a previous
-   render — the user may want to compare.
-4. **Think in frames, not seconds.** Cut points, animation keyframes and
-   caption timings are frames at the project fps. Converting late from seconds
-   causes off-by-one flashes and audio pops.
-5. **Write the plan as data.** Keep cuts as a list (EDL/JSON/CSV) and animations
-   as source files (HTML, .tsx, .py, .json) so any change is a small re-render,
-   not a redo. Save the plan next to the output. For anything with narration,
-   **one timeline file** feeds the picture, captions and mixer
-   (`html-gsap-motion.md` §One timeline) — hand-copied times drift.
-6. **Render small first, check before the full render.** Preview a 3–5 s range
-   or stills; run the QA scans (`scripts/qa_scan.mjs`, `scripts/check_sfx.py`)
-   and the sound critique *before* the long render. Render with
-   `scripts/render_fast.mjs` and fix late changes with `scripts/splice.py`
-   instead of re-rendering everything.
-7. **Verify with evidence before saying it's done:**
-   - `ffprobe` the output: duration, resolution, fps, codecs, audio present.
-   - Extract frames at the start, each cut/transition, and the end
-     (`ffmpeg -ss T -i out.mp4 -frames:v 1 f.png`) and actually look at them —
-     check for black frames, cut-off text, captions outside the safe area,
-     wrong fonts (tofu boxes for Thai).
-   - Check loudness (`loudnorm` print or `ebur128`) when audio matters.
-   Report what you checked. If something couldn't be checked, say so.
-8. **Hand over** the output path, the editable source (plan/HTML/project),
-   and how to re-render. On "final", follow `references/delivery.md`
-   (verify, cover, platform copy, then clean up last).
-9. **Remember for the next one.** For a series or a recurring client, write the
-   user's corrections into the project (`AGENTS.md` or a project skill) as rules
-   with reasons, plus a reference project to copy (`direction.md` §5).
+```
+studio transcribe take.mp4 --lang th         writes take.words.json: correct names and typos in it
+studio recut take.mp4                        writes take.cuts.json: what goes and why; set "keep" where it is wrong
+studio recut take.mp4 --render --punch 1.08  take_cut_v001.mp4, with its own transcript; prints where the joins are
+studio captions take_cut_v001.mp4            prints every caption: read them, mend words and breaks in the transcript
+studio captions take_cut_v001.mp4 --burn     take_cut_v001_sub_v001.mp4
+studio verify take_cut_v001_sub_v001.mp4
+```
 
-## 3. Craft principles (apply to everything)
+Show the user the dropped sentences before rendering when what was said matters.
 
-- **Pacing:** cut on action or on the end of a thought; remove breaths longer
-  than ~0.3 s for social, keep them for documentary. Keep 2–4 frame handles
-  around speech so words aren't clipped.
-- **Easing:** almost nothing in good motion design moves linearly. Ease-out
-  for things entering, ease-in for things leaving, ease-in-out for moves
-  across the frame. Overshoot (back/elastic) only for playful brands.
-- **Timing:** ~0.3–0.6 s for UI-scale moves, ~0.8–1.2 s for full-frame
-  transitions; stagger lists by 0.05–0.12 s. Hold text on screen long enough
-  to read twice (≈ 0.3 s per word, minimum 1.2 s).
-- **Hierarchy:** one focal point per moment. Animate the most important
-  element first or biggest.
-- **Safe areas:** for 9:16 social, keep text out of the top ~14% and bottom
-  ~35% (TikTok/Reels/Shorts caption, buttons and description cover ~660 px of
-  1920) and ~6% from the sides. `scripts/qa_scan.mjs` checks it.
-- **Fonts:** Thai text needs a font with Thai glyphs (e.g. Noto Sans Thai,
-  Sarabun, Prompt, Kanit, Tahoma). Name it explicitly in every renderer; a
-  missing font silently produces boxes.
-- **Audio:** fade every audio edit by a few ms to avoid clicks; duck music
-  under speech by 12–18 dB; normalise last.
-- **Determinism:** animations must be a pure function of the frame number.
-  No `setTimeout`, CSS transitions, `Math.random()` without a seed, or
-  real-time clocks — they render differently every time.
+## Rules on every route
 
-## 4. Platforms and agents
+- **Look, then report.** `qa`, `events` and `verify` say what can be measured. Open the pictures as well, and name what
+  was checked, what was not, and what you could not judge.
+- **Nobody has listened.** You cannot hear. Give the measurements, never a verdict on how it sounds, and ask the user
+  to listen once before it is published.
+- **A time has one home.** A number of seconds typed into `film.js` is a copy that will drift: name the moment in
+  `timeline.json` and use `at("name")`.
+- **A frame depends on t alone.** No `setTimeout`, `requestAnimationFrame`, `Date`, `Math.random()` or playing
+  `<video>`. `render` tests this and stops when a frame changes with the order of seeking.
+- **Originals are never changed, renders are never overwritten.** Work in the project folder; names get versions.
+- **Proof-read.** Speech models get names, numbers and Thai spelling wrong. Read a transcript before it is on screen.
+- **Stop only what you started.** Never end every `node` or `python` process.
 
-The skill works in Claude Code and Codex (same `SKILL.md` format; Codex also
-reads `agents/openai.yaml`), on Windows, macOS and Linux. `<skill-dir>` in the
-references means wherever this folder is installed. Differences that matter:
-- **Python:** `python3` on macOS/Linux, `python` (or `py`) on Windows.
-- **Install tools:** macOS `brew install ffmpeg` · Windows
-  `winget install Gyan.FFmpeg` · Linux `apt install ffmpeg`. Python packages
-  via pip, Node packages via npm in the project folder.
-- **Thai fonts:** Windows has Leelawadee UI/Tahoma; macOS has Thonburi,
-  Sukhumvit Set, Ayuthaya; Noto Sans Thai/Prompt/Kanit must be installed
-  (Google Fonts, or `brew install --cask font-noto-sans-thai`).
-- **Windows only:** set `PYTHONUTF8=1` before Python tools that print Thai
-  (Whisper crashes otherwise); keep working folders on short paths.
-- MCP tools named here (CatCut, Higgsfield `pr_*`/`ae_*`) are optional: use
-  them only if they're connected in the current agent; otherwise use the
-  file-based routes.
+## Ask first
 
-## 5. Paid services and installs
+Everything runs on this computer and is free, except:
 
-Ask before using anything that costs money (AI video/voice/image/music
-generation, stock libraries, cloud renders) or installing large tools. Quote the
-real unit price for the size you will use (2K images cost ~4× 1K) and prefer
-1 take per item first; offer routes inside plans the user already pays for
-(e.g. Codex image generation on a ChatGPT plan) — `ai-images.md` §1. Free local
-tools (ffmpeg, Python packages, npm packages) can be installed after telling the
-user what and why. Never stop work by killing every `node`/`python` process:
-stop only what you started.
+| What | Why ask |
+|---|---|
+| `studio setup` | installs 0.8 to 1.5 GB |
+| Paid services (voices, pictures, video, music, stock) | say the price for this size and this number of takes; one take first. `studio score` composes music for nothing |
+| `"with": "codex"` in `timeline.json`, pictures made by Codex | uses up the limits of the user's ChatGPT plan |
+| `voice --engine edge`, any online service | sends the user's words or files to that company |
 
-## Credits
+## When something goes wrong
 
-Principles distilled (rewritten, not copied) from public skills and docs:
-heygen-com/hyperframes (Apache-2.0), greensock/gsap-skills (MIT),
-lottiefiles/motion-design-skill (MIT), diffusionstudio/lottie (MIT),
-adithya-s-k/manim_skill (MIT), affaan-m/ecc (MIT),
-digitalsamba/claude-code-video-toolkit (MIT), WyattBlue/auto-editor
-(Unlicense), leonxlnx/taste-skill (MIT), Leonxlnx/earshot (MIT),
-smixs/creative-director-skill (CC-BY-4.0, idea-generation methods adapted),
-nexu-io/open-design (Apache-2.0), plus the official Remotion, Manim, Whisper
-and FFmpeg docs.
+| You see | Do |
+|---|---|
+| `ORDER`, "changes with the order of seeking" | something at the place it names keeps count between frames or uses a clock or chance: make it a function of `t` |
+| "moves by a CSS transition" | a transition runs on the wall clock: move the thing in `film.onFrame` or with `tl` |
+| "alignment is out of date" | `studio align my-film` |
+| "the recording says something else" | read both lines; if it is only a name, write `[[Steam\|สตีม]]`: shown, then spoken |
+| "not found in the take" | the line is not in that recording: record it alone as `audio/voice/<id>.wav` |
+| A caption breaks a name or a phrase | `"words": ["เกมสแลช"]` in `timeline.json`; a `\|` in the line forces a break |
+| `ORPHAN` | a sound with nothing on screen: move it to an event or drop it. Off-screen on purpose: `"offscreen": true` |
+| "earshot makes no ..." in the answer of `sfx` | describe the thing itself, take another `design`, or `"with": "codex"` |
+| Letters change on another machine | the font is not in the project: `studio font` |
+| Motion looks torn or steppy | `film.blur(from, to)` on the fast stretch; check with `stills --around` |
+| Rendering is slow | `--draft` while working, `--format jpeg` for photos and grain, blur only where it is fast |
+
+Credits and licences of the tools and ideas: `CREDITS.md`.

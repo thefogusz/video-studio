@@ -1,47 +1,60 @@
-# Delivery: final checks, cover, platform copy, clean-up
+# Delivery: last checks, cover, words for the platforms, tidying up
 
-Read when the user approves a cut ("final", "ไฟนอล", "approve"). Order matters: finish and verify everything,
-then publishing copy, then clean up last.
+Read when the user approves a cut ("final", "ไฟนอล"). In this order: finish and check, then write the copy, then tidy up.
 
-## 1. Final technical checks (on the encoded MP4, not the WAV)
+## 1. Check the file itself
 
-```bash
-ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,pix_fmt -of compact out/film_v007.mp4
-ffmpeg -i out/film_v007.mp4 -af ebur128=peak=true -f null - 2>&1 | tail -12      # I ≈ -14 LUFS, true peak ≤ -1.0 dBTP
-ffmpeg -i out/film_v007.mp4 -vf blackdetect=d=0.3:pix_th=0.05 -an -f null - 2>&1 | grep black_start
 ```
-- Frame count = fps × duration (a dropped chunk in a parallel render shows here).
-- AAC adds ~0.5–1 dB of true peak: master the WAV to -2.0 dBTP so the upload stays ≤ -1.0.
-- Contact sheet of the final file; the last frame holds the logo / end card.
+studio verify my-film                                    the newest file in its out/
+studio verify my-film/out/film_v007.mp4
+studio stills my-film/out/film_v007.mp4 --every 1
+```
 
-## 2. Cover / thumbnail
+`verify` measures the finished MP4, not the mix: frame count, colour tags, black, frozen or stray frames, loudness, true
+peak, drop-outs, sound in step with the project's mix, and each line transcribed from the finished sound and compared
+with the script. FAIL is wrong. warn is for you to look at: a silence you wrote is no fault. Then look at the frames, the
+first and the last too, and say which parts nobody has watched or heard.
 
-- Ask whether the cover is a separate upload or the first frame; a separate cover keeps frame 0 for the hook.
-- Vertical-feed covers are often cropped to 3:4 in profile grids: keep cover text inside the centre 3:4
-  (y 240–1680 on 1080×1920).
+"stand-in voice" means that the computer still speaks some lines. Such a film is a draft for judging pictures and rhythm:
+hand it over as one, without a `final/` folder, and name the lines to record or to buy.
 
-## 3. Platform copy (write per platform, in the video's language)
+| Sound | Loudness | True peak |
+|---|---|---|
+| TikTok, Reels, Shorts, YouTube | -14 LUFS | under -1 dB |
+| Podcast | -16 LUFS (`--target -16`) | under -1 dB |
+| Broadcast | what the station asks for | |
 
-| Platform | What to write |
+Platforms change their rules: look up the current limits for length and size when it is close.
+
+## 2. Cover
+
+- Ask: a separate picture, or the first frame? A separate one leaves the first frame to the hook.
+- Profile grids crop a tall cover, often to 3:4: keep its words between y 240 and y 1680 of 1920.
+- `studio stills my-film "flip + 0.2" --full` writes a full-size picture of any moment. Better is a page of its own,
+  photographed the same way.
+
+## 3. Words for the platforms
+
+Written for each one, in the language of the film:
+
+| Platform | |
 |---|---|
-| YouTube / Shorts | title + description + tags + playlist |
-| TikTok | short caption + hashtags; Duet / Stitch setting |
-| Instagram Reels | caption + a few hashtags |
-| Facebook | a post |
+| YouTube, Shorts | title, description, tags, playlist, the `.srt` |
+| TikTok | short caption, hashtags, Duet and Stitch on or off |
+| Instagram | caption, a few hashtags |
+| Facebook | a post that stands by itself |
 
-Ask the user's house rules once and save them in the project (links allowed or not, timestamps, sources, AI
-disclosure as text or through the platform's AI-label setting, hashtag count). Facts in the copy must match the
-script's sources. One tested set of rules is in `preset-narrated-reel.md`.
+Ask for the house rules once and keep them in the project: links, sources, number of hashtags, how AI is declared (in
+the text or with the platform's own switch). Every fact in the copy is in the script's sources. Publishing is the user's
+step, unless they asked for it in so many words.
 
-## 4. Final folder, asset bank, clean-up
+## 4. Hand over and tidy up
 
-1. Create `final/`: the video, audio master, script, contact sheet, cover, `publish.md`.
-2. Verify `final/` (ffprobe the copies) **before** deleting anything. Cleaning up before the last re-render once
-   forced a full rebuild.
-3. Add reusable assets that passed review (sounds that passed the earshot gate, approved style references) to the
-   user's shared bank, with source, licence and gate scores.
-4. Move intermediate renders, old versions and stills to the Recycle Bin / Trash; never delete permanently. Keep
-   anything that cost money or cannot be regenerated: voice takes, music, effects, stems, image layers, source
-   scripts.
-5. Clear tool caches that grow per run (e.g. earshot `.cache/decoded` and `.cache/emb`; keep model caches).
-6. Never kill all `node` / `python` processes to stop a render: stop only the task you started.
+1. A folder `final/`: the film, `build/mix.wav`, `build/stems/`, the script, the captions, the cover, the copy, a contact
+   sheet, `credits.txt` with every sound, font and picture that asks for a credit.
+2. Check the copies in `final/` before removing anything. Tidying before the last render has cost a full rebuild.
+3. `work/` and old versions in `out/` go to the Recycle Bin or Trash, not away for good, and only when the user wants
+   that. `build/` can always be made again. Keep what cost money or cannot be made twice: voices, music, bought or
+   generated sounds, layers, sources.
+4. To stop a render stop that task alone. Never end every `node`, `python` or browser on the computer: some are not
+   yours.

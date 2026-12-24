@@ -1,92 +1,80 @@
-# Captions and subtitles
+# Captions
 
-**Known script (TTS or a read script)?** Don't transcribe for the text: align the script to the audio (forced
-alignment, or the TTS tool's own transcription of the generated clip) and use the script's spelling with the
-aligned times (`voiceover.md` §3). Whisper's Thai text was only ~50% similar to the script and garbled names.
-Transcription below is for footage with no script.
+Two cases, never mixed up:
 
-## Transcribe
+- **The words are known** (a film made here, a script that was read): the text comes from the script, only the times
+  come from the recording. Nothing is transcribed.
+- **The words are not known** (footage): transcribe, correct by reading, then caption.
 
-```bash
-ffmpeg -i in.mp4 -vn -ac 1 -ar 16000 work/audio.wav
-pip install -U openai-whisper          # or faster-whisper for ~4x speed
-whisper work/audio.wav --model medium --language th --word_timestamps True --output_format all --output_dir work/
-```
-- **Windows:** prefix with `PYTHONUTF8=1` (PowerShell: `$env:PYTHONUTF8=1`),
-  otherwise Whisper crashes printing Thai to the console
-  (`UnicodeEncodeError: 'charmap'`) and writes no files.
-- Model: `small` is fine for clear English; Thai and noisy audio need
-  `medium` or `large-v3`. Tested: `small` on clean Thai TTS still turned
-  ค่ะ→ข้าว, โค้ด→โคตร, เงียบ→เฉียบ, ซับไตเติล→garbage. The first run
-  downloads the model (small ≈ 460 MB, medium ≈ 1.5 GB, large ≈ 3 GB).
-- Always proof-read: names, brand terms and Thai spelling are where Whisper
-  fails. Fix in the JSON/SRT, not by re-running.
-- Thai has no spaces between words, so Whisper segments can be long (one
-  5 s segment in testing). Re-split lines yourself.
-- Thai `--word_timestamps` come back as sub-word token fragments (76 pieces
-  for one sentence), not words. Before karaoke/word-pop captions, merge them
-  into real words with the bundled script (segments with PyThaiNLP, gives
-  each word the start of its first fragment and the end of its last; tested:
-  76 fragments → 22 words):
-  `python <skill-dir>/scripts/thai_words.py work/audio.json work/words.json --text work/corrected.txt`
+## In a film
 
-## Line rules
+`studio timeline my-film --captions` prints every cue with its time. `captions(film, $("#cap"))` draws them, the spoken
+word in its own colour; `build/captions.srt` and `.vtt` come out as well, for the upload form of the platform.
 
-- Max ~42 Latin characters or ~20–25 Thai characters per line, max 2 lines
-  (social vertical: 1 line, 2–5 words, big).
-- Each caption on screen ≥ 1 s and ≤ 6 s; ≥ 2 frames gap between captions.
-- Break lines at phrase boundaries, never between a number and its unit or
-  inside a name.
+Cues break at the writer's own spaces and punctuation, at real silences, and never inside a word or a name. When one
+breaks badly:
 
-## Burn in (simple)
+| In `timeline.json` | |
+|---|---|
+| `"text": "ปี 2014\|โบลิเวียเลยกลับนาฬิกา"` | a break here, and no break is hidden across it |
+| `"words": ["โบลิเวีย"]` | a name that stays whole |
+| `"captions": { "mode": "phrase", "max": 16 }` | shorter cues. `pop` shows one to three words at a time, `none` draws nothing |
+| `"caption": false` on a line | its words are in the picture already: not drawn, still in the .srt |
 
-```bash
-ffmpeg -i in.mp4 -vf "subtitles=work/subs.srt:force_style='FontName=Noto Sans Thai,FontSize=18,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=0,Alignment=2,MarginV=60'" -c:a copy out/subbed_v001.mp4
-```
-ASS colours are `&HAABBGGRR` (blue-green-red, alpha first). On Windows escape
-the path: `subtitles='C\:/proj/work/subs.srt'`. If the font isn't installed
-system-wide, add `:fontsdir=fonts/`.
+Style them in `film.css`:
 
-For 9:16 social, keep captions above the bottom ~35% (TikTok/Reels/Shorts
-UI covers about 660 px of 1920): `MarginV` ≈ 700–860 at PlayResY 1920, or a
-caption top near y 1060 in an HTML film. 20% was not enough in practice.
-
-## Word-by-word / karaoke (ASS)
-
-Write an `.ass` file. Per line, use `\k` (centiseconds per word) for a fill
-sweep, or emit one Dialogue per word with the active word coloured:
-
-```
-[Script Info]
-ScriptType: v4.00+
-PlayResX: 1080
-PlayResY: 1920
-
-[V4+ Styles]
-Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Pop,Noto Sans Thai,84,&H0000FFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,6,0,2,60,60,520,1
-
-[Events]
-Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:01.00,0:00:02.20,Pop,,0,0,0,,{\k30}สวัสดี{\k40}ครับ{\k50}ทุกคน
-```
-`PrimaryColour` is the sung/filled colour, `SecondaryColour` the not-yet
-colour. Generate these lines from Whisper word timestamps; add a pop-in with
-`{\fscx80\fscy80\t(0,80,\fscx100\fscy100)}` at the start of a word if wanted.
-
-For richer animated captions (bouncing, per-word emoji, highlight boxes),
-render them as an HTML+GSAP overlay instead (`html-gsap-motion.md`) and
-composite with ffmpeg `overlay`.
-
-## Soft subtitles (selectable, not burned)
-
-```bash
-ffmpeg -i in.mp4 -i subs.srt -c copy -c:s mov_text -metadata:s:s:0 language=tha out/softsub_v001.mp4
+```css
+#cap { position: absolute; left: 7%; right: 14%; top: 280px; text-align: center; font-size: 88px; line-height: 1.45; font-weight: 800; text-wrap: balance }
+.cap .w { display: inline-block }          /* one word */
+.cap .on { color: #ffd54a }                /* being spoken */
+.cap .past { opacity: .85 }                /* already spoken */
 ```
 
-## Verify
+## On footage
 
-Grab frames at several caption times; check the text is fully inside the safe
-area, the Thai glyphs render (no boxes, vowels/tone marks not clipped at the
-top — increase line spacing/MarginV if they are), and the timing matches the
-audio by listening around 2–3 captions.
+```
+studio transcribe clip.mp4 --lang th --words "GameSlash,สตีม"
+studio captions clip.mp4                               prints every cue; clip.srt and clip.vtt
+studio captions clip.mp4 --burn --font Prompt          clip_sub_v001.mp4
+studio captions clip.mp4 --burn --mode pop             one to three words at a time
+```
+
+1. Open `clip.words.json` and read all of it: speech models write names, numbers and loanwords as they sound, and a
+   caption with a wrong name is worse than none. One word a row, so a wrong name is one edit; the times stay. Rows may
+   be joined (first start, last end) or split.
+2. `studio captions clip.mp4` and read the cues as they will break. Speech that runs on without a pause gives no hint
+   where a sentence ends: a bar in front of a word, `["|ก่อน", 2.89, 3.45]`, starts a new caption there. Again until
+   they read well.
+3. Then `--burn`.
+
+Corrections belong into `clip.words.json`, because the `.srt` is written from it. An `.srt` or `.vtt` of the user's own, or
+one changed by hand, is never written over: the command stops and says so. `--again` replaces it.
+
+On a tall picture a longer cue takes two rows of about the same length. `--px` is the height of a row, about twice that
+of a letter; without it the longest row decides. `--y` is the centre of the text in pixels, `--color` and `--accent` the
+two colours, `--max` the characters in a cue. The font must be installed, or given with `--font-file`.
+
+## What reads well
+
+- One line, two at most. Thai up to about 20 characters a cue, English up to 26 on a tall frame; 42 on a wide one.
+- On screen at least 0.5 s, and not through a silence.
+- Tall video: the text stays between 14 % and 65 % of the height and 14 % away from the right edge. Apps cover the
+  rest.
+- White or cream with a dark outline or a soft shadow over pictures; no box unless the picture is busy.
+- One accent colour. The word being spoken, or the one key word: not both.
+- Never a break between a number and its unit, a name and its title, or after ที่, ของ, the, of.
+- Captions carry the voice. A label, a date or a name of a place is a title: another place, another size.
+
+## Subtitles that can be switched off
+
+```
+ffmpeg -i clip.mp4 -i clip.srt -map 0 -map 1 -c copy -c:s mov_text -metadata:s:s:0 language=tha soft.mp4
+```
+
+Apps for short video ignore them: burn those in, and upload the `.srt` where there is a field for it.
+
+## Check
+
+`studio qa` for a film (text in the way, under the buttons, too small). For a burned video look at real frames, near the
+start, the middle and the end: `studio stills clip_sub_v001.mp4 --every 3 --phone`. Vowels and tone marks above and below
+the line must be whole.

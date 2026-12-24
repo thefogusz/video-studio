@@ -1,65 +1,33 @@
-# Handoff to Premiere, DaVinci Resolve, After Effects, CatCut
+# Handing over to Premiere, Resolve, Final Cut or After Effects
 
-Hand over an editable timeline instead of (or as well as) a render when a
-human editor will finish the job, needs to tweak cuts, or wants to grade.
+When a person will finish the film, give them parts they can move, not only a finished file.
 
-## Which format
+| They need | Make it with | Gives |
+|---|---|---|
+| A talking-head cut they can change | `studio recut take.mp4 --xml --edl` | the cut on the original file: `.xml` (Premiere, Resolve, Final Cut Pro 7 format), `.edl` (nearly everything) |
+| Graphics over their footage | `studio render my-film --alpha` | ProRes 4444 `.mov` with transparency; a name ending in `.webm` gives VP9 for the web |
+| The whole film, sound apart | `studio render my-film` and `build/stems/` | voice, effects, beds and music as single files of full length: lay them all at 0 |
+| Every sound on its own | `audio/`, and `build/mix.json` for when each one plays and how loud | |
+| Captions | `build/captions.srt`, `.vtt` | import as captions, not as pictures |
+| Best picture for grading | `studio render my-film out/film.mov` | ProRes 422 HQ |
+| Layers in After Effects | a copy of the page per layer with the rest left out: `studio render my-film/title.html --alpha` | one `.mov` per layer, all of the same length |
 
-| Target | Best exchange format |
-|---|---|
-| Premiere Pro | FCP7 XML (`.xml`, xmeml) — imports with clips, cuts, tracks, basic transitions |
-| DaVinci Resolve | FCPXML (`.fcpxml`) or FCP7 XML; EDL for simple single-track cuts |
-| Final Cut Pro | FCPXML |
-| Any NLE, single video track | CMX3600 EDL |
-| After Effects | Render graphics as ProRes 4444 with alpha, or build in AE via CatCut / Higgsfield `ae_*` tools |
+Current Final Cut Pro reads FCPXML, not this XML: go through Resolve, or use the `.edl`.
 
-Media paths in XML must be absolute and point at the original files on the
-user's machine; relative or moved paths = offline media.
+## What keeps it working
 
-## Ready-made routes (prefer these over hand-writing XML)
+- The XML points to the source file by its full path. Moved files are "offline": relink them. Give footage, XML, stems and
+  graphics in one folder, and say which file is which.
+- One frame rate everywhere. Phone footage with a wandering rate drifts in an editor: `recut` warns about it and names
+  the command for a steady copy.
+- An EDL has one picture track, 999 cuts at most, and no scale or speed.
+- Say what does not travel: crops, punch-ins, captions and transitions are in the rendered file, not in the XML. A
+  vertical cut of a wide take: make the take vertical first ("Another shape" in `footage.md`), transcribe and cut that
+  file, and hand it over with its XML.
 
-- **auto-editor**: `auto-editor in.mp4 --export premiere` / `--export resolve`
-  / `--export final-cut-pro` writes a silence-cut timeline.
-- **CatCut MCP** (if connected): `project_new` → `asset_add` → `timeline_set`
-  → `export_premiere_xml`; after the editor changes things in Premiere,
-  `import_premiere_xml` (dry run first, show the summary) brings edits back.
-  The Premiere bridge (`premiere_push` / `premiere_pull`) avoids XML files.
-- **Higgsfield Premiere/AE MCP** (`pr_*`, `ae_*` tools, if connected):
-  drives a running Premiere/After Effects directly — import media, place on
-  timeline, trim, add markers, export. Read its skill (`pr_get_skill`,
-  `ae_get_skill`) before the first change.
+## Check
 
-## CMX3600 EDL (simple, robust)
+The only real test is to open it there. Without the program, say that it was not opened, and check what can be checked:
+every path in the XML exists, and the parts add up to the length of the cut (`recut` prints it).
 
-```
-TITLE: RECUT_V001
-FCM: NON-DROP FRAME
-
-001  AX       V     C        00:00:01:05 00:00:04:12 00:00:00:00 00:00:03:07
-* FROM CLIP NAME: interview_A.mp4
-002  AX       V     C        00:00:06:00 00:00:09:20 00:00:03:07 00:00:07:03
-* FROM CLIP NAME: interview_A.mp4
-```
-Columns: event, reel, track (V/A/AA/B), transition (C = cut),
-source in, source out, record in, record out — timecode at the project fps.
-Record-in of each event = record-out of the previous one. Duplicate events
-with track `AA` for stereo audio, or use `B` for video+audio.
-
-## FCP7 XML essentials
-
-A `<xmeml version="4">` → `<sequence>` with `<rate><timebase>30</timebase><ntsc>FALSE</ntsc></rate>`,
-`<media><video><track><clipitem>` per cut, each with `<start>/<end>`
-(timeline frames), `<in>/<out>` (source frames) and a `<file id=…>` holding
-`<pathurl>file:///C:/footage/interview_A.mp4</pathurl>` (Windows) or
-`file:///Users/name/footage/interview_A.mp4` (macOS; URL-encode spaces as
-`%20`) plus the file's
-rate/duration. Define each `<file>` fully once, then reference it by id.
-Mirror the video clipitems in `<audio>` tracks with the same timings.
-For 29.97/23.976 footage set `<ntsc>TRUE</ntsc>` with timebase 30/24.
-
-## Verify
-
-Re-import is the only real test — if you can't open the NLE, at least
-validate the XML parses, every `pathurl` exists on disk, and the sum of clip
-durations equals the intended sequence length. Tell the user to relink if
-they move footage.
+If a connector to Premiere or After Effects is there (CatCut, for example), it can place these files itself. It is not needed.

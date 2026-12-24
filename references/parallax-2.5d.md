@@ -1,95 +1,96 @@
-# 2.5D parallax: making still images feel alive
+# 2.5D: making still pictures live
 
-Use this when a video is built from illustrations, paintings, photos or generated images: story and history
-channels, documentaries, explainers, mystery and true crime, children's stories, product "worlds". The page is
-the HTML/GSAP film (`html-gsap-motion.md`); this file is what to put on it.
+For films built from illustrations, paintings, photos or generated images: stories, history, mysteries, children's tales,
+the world of a product. The page is a film as in `film.md`; this is what to put on it.
 
-A slow zoom on stacked layers reads as "just zooming in and out". Stills feel alive mostly through motion
-*inside* the frame (light, atmosphere, a small prop move), tied to the story beat and, where it would make a
-noise, to a sound. How much motion is a style choice for the brief.
+A slow zoom on stacked layers reads as a slow zoom. Stills come alive through movement inside the frame: light, air, a
+small thing that moves on the word that names it, with its sound.
 
-## 1. Plan layers before generating images
+## 1. Layers first
 
-- Ask for **separated depth planes** in the image prompt (foreground object, subject, midground, far background,
-  atmosphere between them). A flat composition cannot be split convincingly later.
-- Split routes, best first:
-  1. generate the plate and each layer as separate images from the same prompt and reference (subject on a plain
-     background, then cut out);
-  2. an image-edit model asked to "remove the subject, fill the background" (plate) + "the subject alone on flat
-     grey" (cut-out);
-  3. a segmentation / depth model (SAM, Depth Anything) on the finished image, then inpaint the hole.
-- **Align every cut-out to its plate** (edit models return layers resized or re-framed). Measure the pixel error
-  of cut-out vs the original; if it stays high, do not animate that layer: use the full image as the plate.
-- Some subjects are refused by edit models (a hooded killer, weapons): plan that shot's motion as light, fog and
-  sound instead of figure motion.
+- Ask for separate depths when the picture is made: something in front, the subject, the middle, the far background, air
+  between them. A flat composition cannot be split well afterwards.
+- Best to worst: (1) background and every layer made as pictures of their own, from one prompt and one reference, the
+  subject on a plain ground; (2) an image editor asked for the background without the subject, and for the subject alone
+  on flat grey; (3) a segmentation or depth model on the finished picture, then the hole filled.
+- Lay every cut-out over its background and compare with the original: editors give layers back resized. If it does not
+  fit, use the whole picture and move something else.
+- Save them as `.webp` or `.png` with transparency, about 1.3 times their size on screen, so that a push stays sharp.
 
-## 2. Physical sense (viewers report these as bugs, in any style)
+## 2. Physical sense
 
-Stylised motion is fine; it has to be *seamless*.
-- Things standing on ground painted in the plate (people, cars, chairs) get the **same parallax depth as that
-  ground**. Depth comes from true foreground objects (branches, railings, a car close to camera), fog and sky.
-- Zoom ground-touching layers **around their feet**, or the feet slide.
-- Motion follows the pose: a figure walking away shrinks and rises; never scale it toward camera while its legs
-  walk away; no sideways slides of standing figures or parked cars.
-- Rigid things (poles, walls, door frames, parked cars) never skew, bend or bounce. Only cloth, paper corners,
-  smoke, light and particles move freely.
-- A **shadow drawn in code** = its owner's opacity × its light's level. When the person vanishes, the shadow
-  vanishes; when the lamp flickers, the shadow flickers.
-- **A light that dies** dims the whole area it lit, strongest near the source (use the image's own bright pixels
-  as the mask). A black blob on the bulb leaves the scene lit.
-- A light painted static (flashlight pool, light shaft) flickers in place; it never swings or slides.
-- Anything entering "from under / behind" something (an envelope under a door) needs a clip-path at that edge, or
-  it slides in on top.
-- Smoke is thin rising strands from a source, not round puffs. Foreground slides ~50 px, not 140.
-- Props keep their real shape; different people look different (age, build, face, hair, headwear). Check objects
-  and faces in every multi-person shot before anyone else sees it.
+Viewers report these as faults, in any style:
 
-## 3. A starting per-shot template (a 6–10 s shot; adjust to the style)
+- What stands on painted ground (people, cars, chairs) moves with that ground. Depth comes from things near the camera,
+  fog and sky.
+- Scale what touches the ground around its feet, or it slides.
+- Movement follows the pose: someone walking away gets smaller and rises.
+- Poles, walls, door frames and parked cars never bend. Cloth, paper corners, smoke and light may.
+- A shadow is as strong as its owner is visible and its light is bright. When the lamp flickers, so does the shadow.
+- A lamp that dies darkens the whole area it lit, most near itself. A black blob on the bulb does not.
+- A painted beam of light flickers in place. It does not swing.
+- What comes from under or behind something needs a clip at that edge.
+- Smoke is thin threads from a source. Different people have different faces. Check hands, faces and tools in every shot.
 
-- 1 camera move, different from the previous shot's (truck / crane / orbit / push / pull / static) + handheld drift
-- 2–3 element motions (from the table below)
-- 1 light or atmosphere event on a narration beat
-- sound: a location bed starting 0.3–0.5 s before the cut + 1–2 real sounds for the moving elements (`sound.md`)
-- optional accent (≤ 3–4 big hits and ≤ 3 whip pans per film)
+## 3. One shot of 4 to 10 s
 
-## 4. Techniques (parameters for 30 fps, 1080×1920; starting points)
+One camera move, other than the last shot's, with a slight hand-held drift; two or three things that move; one event of
+light or air on a word; the sound of the place, beginning 0.3 to 0.5 s before the cut, and one or two real sounds.
 
-| Technique | Parameters | Layers | Sound |
-|---|---|---|---|
-| Practical-light flicker relighting the scene (glow + warm overlay + shadow on ONE noise signal) | 5–9 Hz, ±5–10% | light-only layer or gradient mask | lantern / gas hiss |
-| Fog sheets between layers, speed by depth; a gust speeds them 3× | 6–50 px/s | none | wind gust on the speed-up |
-| Truck / crane / orbit instead of push | depth factors .15 / .45 / 1 / 1.7; subject travel 40–90 px; total zoom ≤ 4% | bg / subject / fg | — |
-| Handheld drift on every shot | 3–6 px, 0.15–0.3°, sum of 2–3 sines, periods 7–12 s | none | — |
-| Pendulum swing (lantern, sign) | 2–5°, period 1.6–2.4 s, around the pivot | prop + plate without it | creak at each end |
-| Particles per depth plane (rain, dust in a beam, embers, snow) | positions from t | none | rain / room bed |
-| Rack focus between layers (pre-blurred copies crossfaded) | 0.8–1.2 s, lands on a keyword | layers | — |
-| Breathing on figures | scaleY +0.6–1.2%, 3.5–4.5 s, origin at the feet | subject | — |
-| Cloth flutter (SVG feDisplacementMap under a mask) | 3–8 px | subject + mask | cloth rustle |
-| Shadow passing across a wall | gradient shape over 1–2 s | none | footsteps on each step |
-| Lightning reveal: lit plate + hidden figure for 2–4 frames | thunder 0.3–1.5 s after | lit plate, figure | thunder |
-| Door opening with a light wedge | 25–40°, stutters | door + plate | creak per stutter |
-| Whip pan between shots | 1200–1600 px over 6–8 frames + blur | — | whoosh peaking on the cut |
-| Big reveal: speed ramp, 3–4 frame hit-pause, shake 18–30 px decaying ~0.12 s, RGB split 4–8 px | after 0.4–1 s of near-silence | — | impact on the frame |
-| Film burn / flicker | chapter breaks only | — | — |
-| Eyes blink in darkness | 4–5 frames per blink | eyes layer | — |
+```js
+import { ease, noise, openFilm, prog, random } from "./lib/film.js";
+const film = await openFilm(), { at } = film, $ = s => document.querySelector(s);
+const s2 = at("s2"), s3 = at("s3"), rand = random(7);
+const flakes = [...document.querySelectorAll("#s2 .snow")].map(e => ({ e, x: rand() * 1080, v: 90 + rand() * 80, y: rand() * 1920 }));
 
-All motion is a pure function of t: sines, seeded noise (`mulberry32`, a hash), positions computed from t. Never
-accumulate state frame to frame, or `seek` breaks.
+film.onFrame(t => {
+  if (t < s2 || t > s3) return;
+  const p = prog(t, s2, s3, ease.move), dx = 5 * noise(t * .25, 1), dy = 4 * noise(t * .22, 2);          // one move, a breathing hand
+  for (const [id, depth] of [["#s2 .far", .15], ["#s2 .mid", .45], ["#s2 .who", 1], ["#s2 .near", 1.7]])
+    $(id).style.transform = `translate(${(-60 * p + dx) * depth}px, ${dy * depth}px) scale(${1 + .03 * p * depth})`;
+  const glow = 1 + .08 * noise(t * 7, 3);                                                                   // the lamp, and all that hangs on it
+  $("#s2 .light").style.opacity = .7 * glow; $("#s2 .shadow").style.opacity = .5 * glow;
+  for (const f of flakes) f.e.style.transform = `translate(${f.x + 20 * noise(t * .4, f.x)}px, ${(f.y + f.v * t) % 2000 - 40}px)`;
+});
+```
 
-## 5. Genre dials (swap these; the method stays)
+Every place is worked out from `t`. Nothing is added up from frame to frame, or the film cannot jump to a moment.
 
-| Genre | Camera | Element motion | Light | Accents |
+## 4. Numbers to start from (1080×1920)
+
+| | | Its sound |
+|---|---|---|
+| Lamp flicker on everything it lights, from one noise | 5 to 9 a second, ±5 to 10 % | lamp hiss |
+| Fog between the layers, faster in front; a gust triples it | 6 to 50 px/s | wind on the gust |
+| Track, crane or orbit in place of a push | depths .15 / .45 / 1 / 1.7, subject 40 to 90 px, zoom 4 % at most | |
+| Hand-held drift | 3 to 6 px, 0.15 to 0.3° | |
+| Lantern or sign swinging from its hook | 2 to 5°, 1.6 to 2.4 s there and back | creak at each end |
+| Rain, dust, embers, snow on two or three depths | | rain, room |
+| Focus moving from one layer to another: a blurred copy fades in | 0.8 to 1.2 s, arriving on a word | |
+| Breathing figure, scaled from the feet | height +0.6 to 1.2 %, every 3.5 to 4.5 s | |
+| Cloth (`feDisplacementMap` under a mask) | 3 to 8 px | rustle |
+| A shadow crossing a wall | 1 to 2 s | steps |
+| Lightning: the lit picture for 2 to 4 frames | | thunder 0.3 to 1.5 s later |
+| Door opening, a wedge of light | 25 to 40°, not smoothly | creak |
+| Whip to the next shot | 1200 to 1600 px in 6 to 8 frames, `film.blur` | whoosh, loudest on the cut |
+| Big reveal | silence for 0.4 to 1 s, then a shake of 18 to 30 px dying in 0.12 s | the hit on its frame |
+
+At most three big hits and three whips in a film.
+
+## 5. What changes with the kind of story
+
+| | Camera | What moves | Light | Accents |
 |---|---|---|---|---|
-| Mystery / horror / true crime | slow, low, uneasy; drift always | fog, flicker, shadows, a figure that should not be there | one source chosen by the beat; light dies on bad news | 1–3 jump scares on the threat, never on a real victim |
-| History / documentary | measured trucks and cranes, map moves | smoke, flags, crowds breathing, paper and ink | daylight, period practicals | stamps, map pins, date cards |
-| Science / explainer | clean pushes to the detail | diagrams drawing on, labels, particles with meaning | flat, even | counters, highlights |
-| Kids / whimsical | bouncy, overshoot, squash | everything breathes, wiggles | warm, saturated | pops, sparkles, cartoon foley |
-| Product / brand world | smooth orbits, macro pushes | the product's own moving parts, steam, light sweeps | studio key + rim | one reveal hit + logo |
+| Mystery, horror | slow, low, never quite still | fog, shadows, a figure that should not be there | one source, dies on bad news | one to three shocks, never on a real victim |
+| History | measured tracks and cranes, maps | smoke, flags, crowds, ink | daylight, lamps of the time | stamps, pins, dates |
+| Science | clean pushes to the detail | drawings growing, labels, particles that mean something | even | counters, highlights |
+| Children | bouncy, overshoots | everything breathes | warm, bright | pops, cartoon sounds |
+| Product | orbits, close-ups | its own moving parts, steam, a sweep of light | studio | one reveal, the logo |
 
-## 6. Check before rendering the whole film
+Real depth, a turning object or a camera that travels round something is a job for `3d.md`.
 
-- Stills at the start, middle and end of every shot (`scripts/stills.mjs --every 1.5 --sheet`): something other
-  than the camera has moved; every multi-person shot checked for faces and props.
-- `scripts/qa_scan.mjs`: no DOUBLE, no caption overlap, nothing in the UI zones.
-- `scripts/extract_events.mjs` → `scripts/check_sfx.py`: every moving element that makes noise in the world has
-  its sound, and no sound has nothing moving.
+## 6. Before rendering the whole film
+
+`studio stills my-film --every 1.5`: in every shot something other than the camera has moved, and every face and tool is
+right. `studio qa`: nothing doubled, nothing over the captions. `studio events`: every sound has its cause on screen; then
+go the other way through the list and ask which movement would make a noise and has none.

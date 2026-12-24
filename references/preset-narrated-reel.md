@@ -1,57 +1,47 @@
-# Optional preset: narrated story Reel / Short (vertical, 1–3 min)
+# A ready style: narrated story Reels (tall, 1 to 3 minutes)
 
-**This is one creator's tested style, not a rule.** It comes from five finished episodes of a Thai narrated
-mystery channel (illustrated stills, 2.5D motion, TTS voice, real recorded sound) and the owner's corrections
-along the way. Offer it when a user wants a narrated story / documentary-style Reel and has no style of their
-own yet; ask before applying any of it, and drop whatever does not fit their brand or genre.
+**One creator's tested style, not a rule.** It comes from five finished episodes of a Thai mystery channel (illustrated
+stills with 2.5D movement, a synthetic voice, recorded sounds) and what its owner changed along the way. Offer it to
+somebody who wants a narrated story and has no style yet. Ask before using it, and drop what does not suit their brand.
 
-## Story and hook
+## Story
 
-- Hook inside the first 4 s: frame 0 already moving with sound playing; first line by 0.2 s, ≤ 12 words, a
-  concrete anomaly; reveal around 3 s; title by ~4 s. No logo or channel name in the first 2 s.
-- Start from the picture the audience already has, then break it ("the zombies you know bite and infect… the
-  first zombie was a slave"). Write 6–8 hook options in groups (belief twist, flipped fear, strange fact, direct
-  question, timely angle) and let the owner pick.
-- Structure: hook → title → chapters (each ends on a small question) → reveal → closing question for the
-  comments → end card with the brand.
-- One shot per 4–8 s; each shot chosen for its narration line; no stock repeats across neighbours.
+- The first picture already moves and sounds. First line by 0.2 s, twelve words at most, one concrete thing that is
+  wrong. The reveal of the hook around 3 s, the title by 4 s. No logo and no channel name in the first 2 s.
+- Start from the picture people already have, then break it: "the zombies you know bite; the first zombie was a slave."
+- Six to eight hooks to choose from: a belief turned round, a turned fear, a strange fact, a plain question, something
+  timely.
+- Hook, title, chapters that each end on a small question, the reveal, one question for the comments, the brand.
+- One shot for 4 to 8 s, chosen for its line. Neighbours never share a picture.
 
 ## Voice
 
-- Audio tags such as `[whispering]` at most 1–2 times per episode; never on the hook, a single word or name, or
-  the closing question. An over-excited read is retaken.
-- Loanwords spelled as pronounced in the TTS prompt only; captions keep the normal spelling.
-- Script passed through a language humanizer before voicing.
+- Tags like [whispering] once or twice in an episode; never on the hook, on a single name, or on the last question. An
+  excited reading is made again.
+- The script is polished for the ear before it is voiced.
 
 ## Picture
 
-- The look is layered depth planes with atmosphere between them, not dark edges; one light per shot chosen by
-  the story beat (warm practical light only for safe / life beats).
-- Images: dry matte surfaces, only the focal subject resolved, ordinary asymmetric faces, a value plan
-  (two thirds dark mass, one mid zone, one small light), a fixed style block + an approved reference frame.
-- Every shot is an event: camera move + 2–3 element motions + 1 light event; 1–3 jump scares per episode on the
-  threat only (horror genre), never on a real victim.
-- Kinetic "paper" graphics (stamps, case boards, dates) for facts.
-- Graded contact sheets for review, never raw images.
+- Layers with air between them give the look, not dark edges. One light per shot, chosen for the story; warm light only
+  where it is safe.
+- Every shot is an event: one camera move, two or three things that move, one change of light (`parallax-2.5d.md`).
+- One to three shocks in an episode of horror, on the threat, never on a real victim.
+- Stamps, papers and dates for facts.
+- Pictures are judged on a sheet with the film's colours on them, never raw.
 
 ## Sound
 
-- Real recordings only (library sound, e.g. Artlist); TTS service for the voice only; no synths or code-made
-  sound. A shared bank of sounds that passed the earshot gate.
-- Ambience per location changing on the cut; effects only on visible motion; graphics that slam in get a short
-  real whoosh into a paper / stamp touch (~-31 dB); pen scratch only when a line is visibly drawn.
-- 2–3 big hits per episode, ≥ 40 s apart, each after a 0.7–1.5 s lull, placed in gaps between words; ≤ 1 smaller
-  accent per 10–15 s; one recurring motif (heartbeat, drip, clock).
-- Music under the world: ambience within 3 dB of the music or above it; music present from frame 0, following a
-  gain curve (calm, build, lull, swell, question).
-- Levels: voice lines -19 dB RMS (±4); music ~-25, ducked -12 under the voice; ambience -28 to -33, ducked -7;
-  effects ducked -5; hits keep their first 0.25 s and fade out over 0.6–1.6 s; a brand sting on the end logo.
-- `scripts/check_sfx.py` defaults are this preset's numbers (≤ 3 hits ≥ 40 s apart, ≤ 1 effect per 2 s of
-  narration, voice ≥ 10 dB over the rest, ambience ≤ 6 dB under music).
+- Recordings, no synthetic sounds: `"with": "codex"`, a library the user has a licence for, or earshot's designs made
+  from recordings.
+- The place changes on the cut. Effects only for movement that is seen. Something that slams in gets a short whoosh into
+  paper or a stamp. A pen is heard only while a line is being drawn.
+- Two or three big hits in an episode, at least 40 s apart, each after 0.7 to 1.5 s of calm, between words. One smaller
+  accent in 10 to 15 s at most. One sound that comes back: a heartbeat, a drip, a clock.
+- Music from the first frame, under the world and not over it. In `timeline.json`:
+  `"mix": { "music": -23, "beds": -28, "duck": -12 }`.
 
-## Delivery
+## Handing over
 
-- Cover uploaded separately; frame 0 stays the hook. Cover text inside the centre 3:4 crop.
-- Publishing copy per platform with no external URLs, no timestamps (Shorts), and no "AI image / AI voice"
-  lines in the text (the platform's AI-label setting instead).
-- No corner logo during the film; the logo at the end only.
+- The cover is uploaded apart, so that the first frame stays the hook. Its words stand inside the middle 3:4.
+- No links and no time codes in the post. AI is declared with the platform's own switch.
+- No logo in the corner; the brand at the end.

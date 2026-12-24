@@ -1,0 +1,17 @@
+# "studio setup" installs these into ~/.video-studio/venv. Sections are chosen by its flags.
+# [base]     mixing, music, and earshot: sound effects from words
+numpy==2.4.6
+scipy==1.17.1
+earshot @ https://github.com/Leonxlnx/earshot/archive/7a7f7c5c70d4a763a1eca4b3666af7c77e313f97.zip
+# [thai]     word times and word splitting for Thai
+onnxruntime==1.32.0
+sentencepiece==0.2.3
+pythainlp==5.4.1
+# [whisper]  word times and transcripts for other languages
+faster-whisper==1.2.1
+# [cinetic]  Leonxlnx/cinetic, motion graphics
+skia-python==144.1
+uharfbuzz==0.57.0
+opencv-python-headless==5.1.0.95
+# [edge]     Microsoft Edge's online voices: unofficial, sends the text to Microsoft
+edge-tts==7.4.2

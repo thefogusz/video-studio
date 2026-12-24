@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>video-studio preview</title>
+<style>
+  :root { color-scheme: dark; --line: #2b2f38; --hot: #ffd54a }
+  * { box-sizing: border-box }
+  body { margin: 0; height: 100vh; display: grid; grid-template: 1fr auto / 1fr 300px; background: #111318; color: #d9dde5; font: 13px/1.5 system-ui, "Leelawadee UI", sans-serif }
+  #view { position: relative; min-width: 0; min-height: 0; overflow: hidden; display: grid; place-items: center }
+  #box { position: relative; box-shadow: 0 0 0 1px var(--line) }
+  iframe { width: 100%; height: 100%; border: 0; display: block; background: #000 }
+  #over { position: absolute; inset: 0; cursor: crosshair }
+  .zone { position: absolute; background: #ff3b5c2b; outline: 1px dashed #ff3b5c88; pointer-events: none; display: none }
+  body.safe .zone { display: block }
+  .pin { position: absolute; width: 26px; height: 26px; margin: -13px; border: 3px solid var(--hot); border-radius: 50%; pointer-events: none }
+  aside { border-left: 1px solid var(--line); padding: 14px; overflow: auto }
+  aside h2 { font-size: 12px; margin: 0 0 8px; color: #8b93a3; font-weight: 600 }
+  .note { padding: 8px 0; border-top: 1px solid var(--line); cursor: pointer; overflow-wrap: anywhere }
+  .note b { color: var(--hot); font-weight: 600 } .note.done { opacity: .45 }
+  footer { grid-column: 1 / 3; border-top: 1px solid var(--line); padding: 10px 14px 14px }
+  .row { display: flex; gap: 12px; align-items: center; margin-bottom: 8px }
+  button { font: inherit; color: inherit; background: #20242d; border: 1px solid var(--line); border-radius: 6px; padding: 5px 12px; cursor: pointer }
+  button:focus-visible { outline: 2px solid var(--hot) }
+  #time { font-variant-numeric: tabular-nums; min-width: 210px } #say { color: #8b93a3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1 }
+  #rail { position: relative; height: 46px; background: #181b22; border-radius: 6px; overflow: hidden; cursor: pointer; touch-action: none }
+  #rail i { position: absolute; font-style: normal; font-size: 11px; overflow: hidden; white-space: nowrap; pointer-events: none }
+  .s { top: 0; height: 18px; background: #2a3140; border-right: 1px solid #111318; padding: 1px 5px } .l { top: 20px; height: 12px; background: #2f5d50; border-radius: 3px }
+  .x { top: 34px; height: 10px; width: 3px; background: #e08a3c } .n { top: 0; height: 46px; width: 2px; background: var(--hot) } #head { top: 0; height: 46px; width: 2px; background: #fff }
+  #err { position: absolute; inset: auto 16px 16px; background: #5a1720; padding: 10px 14px; border-radius: 6px; white-space: pre-wrap; display: none }
+</style>
+<div id="view"><div id="box"><iframe id="film" title="film" scrolling="no"></iframe><div id="over"></div></div><div id="err" role="alert"></div></div>
+<aside><h2>Notes: click the picture to add one</h2><div id="notes"></div></aside>
+<footer><div class="row"><button id="play">Play</button><button id="safe" title="Show what the app's own buttons cover (S)">App buttons</button><span id="time"></span><span id="say"></span></div><div id="rail"></div></footer>
+<audio id="audio" preload="auto"></audio>
+<script type="module">
+const $ = id => document.getElementById(id), frame = $("film"), audio = $("audio");
+let T, t = 0, playing = false, t0 = 0, p0 = 0, version = 0, notes = [], hasAudio = false;
+// where TikTok, Reels and Shorts put their own buttons and text: top, bottom, left, right
+const ZONES = [["left:0;right:0;top:0;height:14%"], ["left:0;right:0;bottom:0;height:35%"], ["right:0;top:14%;bottom:35%;width:14%"], ["left:0;top:14%;bottom:35%;width:6%"]];
+for (const [css] of ZONES) { const z = document.createElement("div"); z.className = "zone"; z.style.cssText = css; $("box").append(z); }
+const at = () => frame.contentWindow;
+function fit() { const [w, h] = T.size, v = $("view"), k = Math.min((v.clientWidth - 24) / w, (v.clientHeight - 24) / h); $("box").style.width = w * k + "px"; $("box").style.height = h * k + "px"; }
+function show(x) {
+  t = Math.max(0, Math.min(T.duration, x));
+  try { at().seek?.(t); } catch (e) { error(e.message); }
+  const f = Math.floor(t * T.fps + 1e-4), shot = T.shots.findLast(s => t >= s.start - 1e-6), line = T.lines.find(l => t >= l.start && t < l.end);
+  $("time").textContent = `${t.toFixed(2)} / ${T.duration.toFixed(2)} s   frame ${f}   ${shot?.id ?? ""}`; $("say").textContent = line ? `${line.id}: ${line.text}` : "";
+  $("head").style.left = t / T.duration * 100 + "%";
+}
+function tick() { if (!playing) return; const x = hasAudio ? audio.currentTime : p0 + (performance.now() - t0) / 1000; if (x >= T.duration - .01) { play(false); show(T.duration - 1 / T.fps); return; } show(x); requestAnimationFrame(tick); }
+function play(on) { playing = on; $("play").textContent = on ? "Pause" : "Play"; if (on) { if (t >= T.duration - .05) t = 0; t0 = performance.now(); p0 = t; if (hasAudio) { audio.currentTime = t; audio.play().then(tick, e => error(e.message)); } else tick(); } else audio.pause(); }
+const error = m => { $("err").style.display = m ? "block" : "none"; $("err").textContent = m; };
+function rail() {
+  const pc = x => x / T.duration * 100 + "%", add = (c, a, b, text = "") => { const i = document.createElement("i"); i.className = c; i.style.left = pc(a); if (b !== undefined) i.style.width = pc(b - a); i.textContent = text; $("rail").append(i); return i; };
+  $("rail").textContent = "";
+  for (const s of T.shots) add("s", s.start, s.end, s.id); for (const l of T.lines) add("l", l.start, l.end); for (const c of T.sfx) add("x", c.t); for (const n of notes) if (!n.done) add("n", n.t);
+  add("", 0).id = "head";
+}
+function list() { $("notes").textContent = ""; for (const n of notes) { const d = document.createElement("div"); d.className = "note" + (n.done ? " done" : ""); const b = document.createElement("b"); b.textContent = `${n.t.toFixed(2)} s ${n.shot ?? ""}`; d.append(b, " " + n.text); d.onclick = () => { play(false); show(n.t); pin(n); }; $("notes").append(d); } }
+function pin(n) { $("box").querySelector(".pin")?.remove(); if (n.x == null) return; const p = document.createElement("div"); p.className = "pin"; p.style.left = n.x * 100 + "%"; p.style.top = n.y * 100 + "%"; $("box").append(p); }
+async function load() {
+  const s = await (await fetch("/__state")).json();
+  version = s.version; error(s.error ?? ""); if (!s.timeline) return;
+  T = s.timeline; notes = s.notes; hasAudio = !!s.audio;
+  if (hasAudio) audio.src = s.audio + "?" + version;
+  fit(); rail(); list();
+  frame.onload = async () => { for (let i = 0; i < 100 && !(at().seek && at().FILM_READY !== false); i++) await new Promise(r => setTimeout(r, 50)); if (!at().seek) error("the page has no window.seek(t): look at its console"); show(t); };
+  frame.src = s.page + "?v=" + version;
+}
+$("play").onclick = () => play(!playing); $("safe").onclick = () => document.body.classList.toggle("safe");
+const drag = e => { const r = $("rail").getBoundingClientRect(); play(false); show((e.clientX - r.left) / r.width * T.duration); };
+$("rail").onpointerdown = e => { $("rail").setPointerCapture(e.pointerId); drag(e); $("rail").onpointermove = drag; }; $("rail").onpointerup = () => { $("rail").onpointermove = null; };
+$("over").onclick = async e => {
+  play(false);
+  const r = $("over").getBoundingClientRect(), n = { t: +t.toFixed(3), x: +((e.clientX - r.left) / r.width).toFixed(3), y: +((e.clientY - r.top) / r.height).toFixed(3) };
+  pin(n); await new Promise(requestAnimationFrame);
+  const text = prompt("What should change here?"); if (!text?.trim()) return pin({});
+  n.text = text.trim(); n.shot = T.shots.findLast(s => t >= s.start - 1e-6)?.id;
+  const a = await fetch("/__note", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(n) });
+  if (!a.ok) return error(`the note was not saved: ${(await a.json().catch(() => ({}))).error ?? a.status}\nyour text: ${n.text}`); notes = await a.json(); rail(); list(); show(t);
+};
+addEventListener("keydown", e => { if (!T) return; const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (step) { play(false); show(e.shiftKey ? t + step : (Math.floor(t * T.fps + 1e-4) + step) / T.fps); e.preventDefault(); } else if (e.key === " ") { play(!playing); e.preventDefault(); } else if (e.key === "s") $("safe").click(); });
+addEventListener("resize", () => T && fit());
+setInterval(async () => { try { const v = +(await (await fetch("/__version")).text()); if (v !== version) { play(false); load(); } } catch { } }, 800);
+load();
+</script></html>

@@ -1,60 +1,53 @@
-# Generated images for video: cost, consistency and not looking "AI-made"
+# Generated pictures: price, consistency, and not looking "AI-made"
 
-Read before generating a set of stills for a video (illustrated story, explainer, storyboard frames, B-roll
-plates). The two most common complaints are "this looks AI-made" and "it doesn't match our look".
+Read before making a set of pictures for a film. The two usual complaints: "this looks AI-made", "it does not look like
+ours".
 
-## 1. Pick the source by budget (ask before anything paid)
+## 1. Where they come from (ask before anything that is paid)
 
-| Route | Cost | Notes |
+| | Price | |
 |---|---|---|
-| Codex CLI `image_gen` (GPT-image) on the user's ChatGPT plan | inside the plan's quota | batch briefs in a TASK.md, several `codex exec` jobs in parallel; good at following a style reference image |
-| Paid image APIs / MCP connectors (ElevenLabs, Krea, fal, Replicate …) | per image; **2K costs ~4× 1K** (one run: 603 vs 151 credits) | aspect ratio and size are often *model parameters*, not prompt words (a 9:16 prompt still came back landscape) |
-| Stock / public-domain archives | free or licensed | real photos for documentary; check the licence per item |
-| The user's own art | free | ask first; nothing beats it for brand fit |
+| The user's own art | free | ask for it first; nothing fits a brand better |
+| Archives, stock | free or licensed | real photos for a documentary; the licence of every single one |
+| Codex with the user's ChatGPT sign-in | inside their plan | several jobs side by side, each with a written brief; follows a reference picture well. The plan has a limit: say so before a big batch |
+| Paid services and connectors | per picture | 2K costs about four times 1K (one run: 603 against 151 credits). Size and shape are settings of the model, not words in the prompt |
 
-Cost levers, measured on one 2:30 film where images were 71% of the generation spend:
-- **1 take per shot first**, at preview size; regenerate only the shots that fail. Two takes of every shot at 2K
-  doubled the bill for images that were never used.
-- Generate only shots that survive the shot list; an unused image is the most expensive frame.
-- Quote the real unit price for the size you will use before launching a batch.
-- Download every result at once: signed download URLs often expire within hours. Write URLs to a file rather than
-  pasting them into a shell command (long signed URLs broke a heredoc).
+What kept the bill down on a film of 2:30, where pictures were 71 % of the spend:
+- One take of each shot, small, first. Only what fails is made again. Two takes of everything at 2K doubled the bill for
+  pictures nobody used.
+- Only shots that are still in the shot list.
+- The real price for the real size, told to the user before the batch.
+- Download at once: links to results often die within hours. Keep them in a file, not in a shell command.
 
-## 2. Consistency: a style block + a reference image
+## 2. One look
 
-- Write the style once (`STYLE`, `RULES`, `LAYERED`, `FACES` blocks in the batch script) and prepend it to every
-  prompt. Keep a **reference image** (an approved frame) and pass it to the model on every call; words alone drift.
-- When a new style is proposed, test it on 3 shots (an opening shot, a face, an object) next to an approved frame
-  before redrawing a whole film.
-- Changing the *medium* words ("gouache on watercolour paper", pigment names) moved the whole palette brown-orange
-  and added deckled paper borders the model would not stop drawing even when told "edge to edge" (27 of 27 images).
-  Keep the approved style wording; fix the "AI look" with the rules below, not with a new medium.
+- Write the style once, as a block that goes in front of every prompt, and send an approved picture with every request.
+  Words alone drift.
+- Try a new style on three shots (an opening, a face, an object) beside an approved frame before redrawing a film.
+- Do not change the words for the medium. "Gouache on watercolour paper" turned a whole palette brown and gave 27 of 27
+  pictures a paper border that no instruction removed.
 
-## 3. What reads as "AI" and the fix
+## 3. What gives it away
 
-| Tell | Fix in the prompt |
+| What people notice | What to write instead |
 |---|---|
-| Glossy wet streets / shiny everything | name the surfaces you want positively (e.g. "dry asphalt, matte wood"); drop wet / reflections / shiny unless wanted |
-| Detail spread evenly to every corner | "only the focal subject resolved; the rest loose big shapes, unfinished" |
-| Teal-orange "cinematic" light, the same lamp in every shot | one motivated light per shot, planned in the shot list for what that line needs |
-| Pretty symmetric model faces | a specific ordinary person with named irregular features (crooked smile, uneven brows, stubble), "no glamour" |
-| Two people with the same face | a FACES table: different age, build, face shape, hair, headwear per person |
-| Props with an invented shape | name the real object and its real proportions; check props, not only faces |
-| Same polish and framing in every shot | vary shot size, angle and light between neighbours (the shot list says why for each line) |
-| Value soup | a value plan in numbers: two thirds one dark mass, one mid zone, one small light area |
+| Everything wet and shiny | name the surfaces: "dry asphalt, matte wood" |
+| Detail everywhere, evenly | "only the subject finished; the rest loose, large shapes" |
+| Teal and orange, the same lamp in every shot | one light with a reason, from the shot list |
+| Pretty, symmetric faces | an ordinary person with named irregular features, "no glamour" |
+| Two people, one face | a table of faces: age, build, shape, hair, hat |
+| Tools with invented shapes | the real object by name, with its proportions |
+| The same framing every time | size, angle and light change from shot to shot |
+| Grey mush | values in numbers: two thirds one dark mass, one middle, one small light area |
 
-Also: drop praise words (cinematic, highly detailed, 8k, masterpiece); phrase positively (models draw what a
-negation names), but keep "no text or letters". For a layered film, ask for separated depth planes
-(`parallax-2.5d.md`).
+Leave out praise ("cinematic", "8k", "masterpiece"). Say what is there, not what is missing: a model draws what a "no"
+names. "No text, no letters" is the exception. Fix the look in the prompt, not with a filter: a painterly filter in code
+looked like a cheap filter.
 
-Fix the look in the prompt rather than with a code filter: in one test a Kuwahara + colour-quantise "painterly"
-pass read as a cheap filter (blocky, speckled, low contrast).
+## 4. Look at them as a viewer will
 
-## 4. Review like the viewer will see it
-
-- Show contact sheets with the film's grade applied, next to an approved frame for tone; raw sheets can mislead
-  the review.
-- Per image: matches the style reference, no border, no text, faces distinct, props real, the subject reads at
-  phone size.
-- Content filters fail some shots silently (a lodging-house interior failed twice): plan a fallback composition.
-- Never present a generated portrait as a real person's photo; describe it as an illustration.
+- On a sheet, with the film's colours applied, beside an approved frame.
+- Each one: like the reference, no border, no letters, faces different, tools real, readable at phone size.
+- Some subjects are refused without a word (an inn at night failed twice). Have another composition ready.
+- An invented portrait is never shown as a photo of a real person. Do not alter a real person's face, body or deeds.
+- For movement they need layers: `parallax-2.5d.md`.

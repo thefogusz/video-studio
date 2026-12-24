@@ -1,135 +1,99 @@
-# Direction: creative director → art director → film director
+# Direction: what to make, and why
 
-Read this before making anything original (an ad, launch film, brand video,
-motion piece, explainer), or when the user says the result looks generic,
-"AI-made", flat, or "not premium". Skip it for purely mechanical edits
-(trim, resize, subtitle an existing video).
+Read before making anything original, and when somebody says it looks generic, flat or "AI-made". Skip it for a plain trim
+or subtitles. The other references say how; a clean video with the obvious idea loses to a rougher one with a real one.
 
-The tools in the other references make *how*. This file decides *what* and
-*why*. A technically clean video with a category-default idea loses to a
-rougher one with a real idea.
+## 1. The idea (creative director)
 
-## 1. Creative director — the idea
+1. **Brief, one page.** Who watches, the one thing they should feel or do, the message in one sentence, what must be in
+   it, platform and length, tone in three words, what to avoid.
+2. **Inventory.** 8 to 12 things that belong to this subject and no other: what its name means, where it is made, its
+   materials, numbers, rituals, sounds, printed things. The idea comes from this list, not from the category ("tech =
+   blue glow").
+3. **Three concepts**, each as one line, how it opens, how it ends. Push past the first: exaggerate a true property,
+   remove what everybody expects, move it to another world, take a phrase literally, join two unrelated things from the
+   list. Recommend one and say why; the user chooses when it is their brand.
+4. **Test.** Could a competitor run the same film? Can somebody retell it in one sentence?
 
-1. **Brief in one page:** audience, the one thing they should feel/do after
-   watching, the single message (one sentence), mandatories (logo, legal,
-   product shot), platform and length, tone in 3 words, what to avoid.
-2. **Inventory the subject:** list 8–12 things that belong to *this* brand or
-   product and no competitor — its name and what it means, where it's made,
-   materials, numbers (price, minutes, year), the constraint it lives with,
-   rituals, sounds, printed things of its world (labels, tickets, receipts).
-   The idea comes from this list, not from the category ("tech = blue glow",
-   "food = slow-mo pour").
-3. **Generate, then choose:** produce 3 distinct concepts, each a one-line
-   idea + how the video opens + how it ends. Push past the first idea with a
-   technique: *exaggerate* a true property, *remove* something expected,
-   *swap* the context (show the product in another world), *literalise* a
-   phrase, *combine* two unrelated items from the inventory. Recommend one and
-   say why it fits the brief; let the user pick when it's their brand.
-4. **Test the idea:** Could a competitor run this exact video? (If yes, it's
-   not an idea yet.) Does the first 2 seconds earn the next 5? Can someone
-   retell it in one sentence?
+## 2. The look (art director)
 
-## 2. Art director — the look
+Write it down before building, and keep every shot to it:
 
-Write a short **style bible** before building, and keep every scene to it:
-- **Palette:** 1 dominant, 1 accent, 1–2 neutrals, with hex codes; say what
-  the accent is *for* (only highlights / only the product). Take colours from
-  the subject (its packaging, place, material) rather than a trendy gradient.
-- **Type:** one display face + one text face max; sizes as a scale; for Thai
-  pick a family with real Thai design (Prompt, Kanit, IBM Plex Sans Thai,
-  Noto Sans Thai, Sarabun). Big type is a picture — set it large.
-- **Composition:** grid/margins per aspect ratio, where the focal point sits,
-  how much empty space. Decide a signature move (a recurring frame, crop,
-  wipe or transition) and repeat it — consistency reads as design.
-- **Imagery:** what real footage, product shots or photos exist. Plan around
-  what you have; if generating images/video, write the prompts from the
-  style bible so every shot matches.
-- **Motion tone:** easing family and speed (calm luxury = slow ease-in-out,
-  long holds; energetic = snappy expo/back, short holds; playful = overshoot).
-- **Anti-patterns to avoid:** generic purple/blue AI gradients, glowing
-  particles for no reason, centred-everything symmetry, stock "icon in a
-  rounded square" cards, lorem/placeholder numbers, five fonts, everything
-  moving at once.
+- **Colour:** one main, one accent, one or two neutrals, as hex codes, taken from the subject itself. Say what the accent
+  is for, and use it for nothing else.
+- **Type:** one display face, at most one more. For Thai a family with real Thai design (Prompt, Kanit, IBM Plex Sans
+  Thai, Noto Sans Thai, Sarabun). Large type is a picture.
+- **Composition:** where the eye goes, how much stays empty, one signature move that returns.
+- **Pictures:** what exists already. Plan around that.
+- **Motion:** calm (slow ease in and out, long holds), energetic (fast entries, short holds), playful (springs that
+  overshoot). One of them.
+- **Not:** purple gradients, glowing particles without a reason, everything centred, icons in rounded squares, invented
+  numbers, five fonts, everything moving at once.
 
-Show the user 1–3 style frames (single rendered stills) before animating a
-whole piece — it's the cheapest moment to change direction.
+Show one to three finished stills before animating a whole piece: the cheapest moment to change direction.
 
-## 3. Film director — the telling
+## 3. The telling (film director)
 
-**Structure (short-form ad / launch, 15–60 s):**
-hook (0–2 s: an image or line that creates a question) → tension/problem or
-curiosity → reveal (product/idea) → proof (1–3 concrete beats) → payoff and
-call to action → end card with logo held ≥ 1.5 s.
-Long-form explainer: promise → context → 3–5 steps, each one idea → recap.
-**The hook.** On social feeds the first seconds decide the view: open on movement and a line that creates a
-question, not a logo or "today we'll talk about…". Offer the user a few hook options and let them choose; their
-channel's own rules win. (A tested 4-second hook recipe for narrated Reels is in `preset-narrated-reel.md`.)
+**Ad or launch, 15 to 60 s:** hook (0 to 2 s) > tension or curiosity > reveal > one to three proofs > what to do now > logo
+held at least 1.5 s. **Explainer:** promise > context > three to five steps, one idea each > recap.
 
-| Genre | Hook pattern |
+**The hook** opens on movement and on a line that raises a question, never on a logo or "today we will talk about". Offer
+the user a few.
+
+| Kind | Hook |
 |---|---|
-| Mystery / true crime | the anomaly, then the twist ("a body, and a letter signed by the killer") |
-| History / documentary | the familiar version, then the surprising truth |
-| Explainer / education | the wrong belief most people hold, or the result first |
-| Product / ad | the problem in one image, or the product doing the impossible |
-| Tutorial | the finished result in the first second |
+| Mystery | the thing that does not fit, then the twist |
+| History | what everybody knows, then what is true |
+| Explainer | the wrong belief most people hold, or the result first |
+| Product | the problem in one picture, or the product doing the impossible |
+| Tutorial | the finished thing in the first second |
 
-**Shot list** — one row per shot, written before building:
+**A narrated story, 45 to 70 s:**
 
-| # | Dur | Line / beat | Shot size | Camera move | Subject / on-screen event | Light | Text | Sound | Why for this line |
-|---|-----|-------------|-----------|-------------|---------------------------|-------|------|-------|-------------------|
+- Write the last line first. It answers the hook, and the film walks towards it.
+- The hook states something absurd as a plain fact, in 10 to 16 words. Within three seconds somebody or something is
+  doing something.
+- Every part ends on the question the next part answers. If two parts can change places, there is no story yet.
+- Order that works: the absurd fact, the place, three or four beats that grow, the moment it snaps, one comparison from
+  daily life, what came of it, a last twist that returns to the opening picture, changed.
+- Numbers become something felt: not "4,000 tonnes" but "as heavy as ten jumbo jets".
+- Then cut a third of the words. Facts have a source, kept in `sources.md`; what is only believed is told as belief.
 
-Each shot serves its line: choose size, angle, light and the on-screen event *for that line*, and avoid stock
-repeats across neighbours (the same light, pose or camera move shot after shot).
+**Shot list**, one row a shot, before building:
 
-- Shot sizes: wide/establishing (where), medium (who/what), close-up
-  (emotion/detail), macro/insert (product truth). Vary sizes between
-  consecutive shots; two identical sizes back-to-back feel like a jump cut.
-- Camera language: push-in = importance/realisation, pull-out = reveal
-  context, pan/track = follow or connect, static = confidence, handheld =
-  intimacy/urgency, top-down = order/process. In motion graphics, the
-  "camera" is a scale/position move on the whole stage — use it the same way.
-- Screen direction: keep movement direction consistent within a sequence
-  (180° rule); reverse it deliberately to signal a turn.
+| # | Seconds | Words | Size | Camera | What happens, on which word | Light | Text | Sound | Why for this line |
+|---|---|---|---|---|---|---|---|---|---|
 
-**Storyboard:** for anything over ~15 s, make a board (one frame per shot —
-quick sketches, rendered style frames or generated images) and check the
-sequence reads with the sound off.
+- Every sentence changes something on screen. A new shot about every two seconds in a short film; 2 to 4 s in a calm one.
+- Change the size between neighbours: wide (where), medium (who), close (feeling), insert (proof).
+- Push in: this matters. Pull out: the whole picture. Track: follow. Still: confidence. In motion graphics the camera is
+  a move of the whole stage, and means the same.
+- Keep the direction of movement within a sequence; turn it around on purpose, for a turn in the story.
+- Hold a shot until it is read, then leave. Strongest picture first. Silence, or a face, for a second after a punchline.
 
-**Editing rhythm:** cut on action or on the beat; shorten shots as energy
-builds and let the reveal/end card breathe; hold a shot until its information
-is read, then leave. Put the strongest image first and the logo last. Average
-shot length for social ads is ~0.8–2 s; for brand films 2–4 s.
+Over 15 s, make a storyboard, one still a shot, and check that it reads without sound.
 
-## 4. Review like a director
+## 4. Review
 
-Before calling it done, watch the render (contact sheet + frames at each
-cut) and score honestly:
-- **Idea:** retellable in one sentence? ownable by this brand?
-- **First 2 s:** would a scrolling viewer stop?
-- **Clarity:** one focal point per moment; text readable at phone size and
-  held long enough.
-- **Craft:** consistent palette/type/motion tone; no flashes, no clipped
-  text, no dead frames; sound hits land on the cuts (see `sound.md`).
-- **Ending:** clear call to action and logo hold.
-- **Physical sense:** shadows, lights, feet, props and faces behave like the
-  real thing (`parallax-2.5d.md` §2) — viewers report these as bugs.
-List the top 3 fixes, fix them, re-check. Say which items you could not judge
-(e.g. you can't hear audio without a tool like earshot).
+Look at the render (`studio stills --every 1`, `--around` every cut) and judge:
 
-**Review the preview yourself before the user sees it.** Show what the film will
-really look like (graded sheets, stills every ~1.5 s and at every event) only
-after you have checked them; a preview with a bug you could have caught costs
-the user's trust and a round trip.
+- **Idea:** retellable in a sentence? Belongs to this subject?
+- **First two seconds:** would you stop scrolling?
+- **Clear:** one thing to look at at a time, held long enough, readable at phone size (`stills --phone`).
+- **Craft:** one palette, one type, one way of moving; no flash, no cut letters, no dead frames.
+- **Physical sense:** shadows, lamps, feet, hands and faces behave (`parallax-2.5d.md`). Viewers report the rest as bugs.
+- **End:** pays off the hook, holds.
 
-## 5. Brief, budget and series memory
+Have somebody look who did not build it: a fresh agent with the frames and the brief, asked for its three worst problems.
+Fix them in this order: wrong, unreadable, badly timed, unpolished. Three rounds at most. Say what nobody could judge,
+such as how it sounds.
 
-- **Before the first render**, agree the look, the sound policy (real recordings
-  vs generated) and the budget (paid generation per image / voice / music, how
-  many takes). A first version made without these in the brief is often thrown
-  away.
-- **For a series**, save the decisions in the project (an `AGENTS.md` / project
-  skill: style block + reference frame, voice and settings, mix numbers, hook
-  rules, delivery rules, a reference episode to copy). Each finished episode
-  should make the next one cheaper; record every correction the user makes as
-  a rule with its reason.
+The user sees a preview only after you have looked at it yourself.
+
+## 5. Budget and series
+
+- Before the first render agree on the look, the sound (recordings, made, bought) and the money (what is paid, how many
+  takes).
+- For a series keep the decisions in the project, as a skill or an `AGENTS.md`: style and a reference frame, voice and
+  its settings, sound levels, rules for hooks and delivery, one finished episode as a model. Every correction becomes a
+  rule with its reason, so that the next episode costs less.

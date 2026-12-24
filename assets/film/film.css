@@ -1,0 +1,13 @@
+/* studio font "Prompt:wght@400;700" brings the font into fonts/ and imports it above, so the film looks the same on
+   every machine. Until then the system's own Thai face is used. */
+html, body { margin: 0; background: #14161c }
+#stage { font-family: "Prompt", "Noto Sans Thai", "Leelawadee UI", "Thonburi", sans-serif; color: #f3efe4; background: #14161c }
+.shot { position: absolute; inset: 0 }
+/* 14 % on both sides: the column of buttons on the right covers that much in TikTok, Reels and Shorts */
+h1 { position: absolute; left: 14%; right: 14%; top: 560px; margin: 0; font-size: 132px; line-height: 1.45; font-weight: 700; text-align: center; text-wrap: balance }
+
+/* Captions: two rows end above the area that TikTok, Reels and Shorts cover (1248 px). In Thai the marks of one row
+   meet those of the next below line-height 1.45. */
+#cap { position: absolute; left: 14%; right: 14%; top: 1060px; text-align: center; font-size: 62px; line-height: 1.45; font-weight: 700; text-wrap: balance }
+.cap .w { display: inline-block; text-shadow: 0 3px 10px #000a }
+.cap .on { color: #ffd54a }

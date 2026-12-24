@@ -1,40 +1,58 @@
-# Voice-over: script, TTS, takes and timing
+# Voice: script, stand-in, real take, timing
 
-For narrated videos (stories, explainers, ads) voiced with TTS (ElevenLabs or similar) or a human recording.
-The voice is the time axis of the whole film: picture, captions and sound all hang off its timing.
+The voice is the clock. Words come first, then the voice, then pictures hung on the words.
 
-## 1. Script
+## Write for the ear
 
-- Write for the ear: short sentences, one idea each, the number or name the viewer must remember said once,
-  clearly. Read it aloud for length: ~150 Thai syllables or ~150 English words per minute for calm narration.
-- If a humanizer skill for the language is installed (e.g. `thai-humanizer`), offer to pass the script through
-  it before voicing; keep facts and audio tags unchanged.
-- Keep one script file with three things clearly separated: the caption text, the TTS prompt text and the audio
-  tags. Drift between those three strings caused most caption errors.
+- One thought a sentence, one sentence a line in `timeline.json`. Read it aloud; where you stumble, rewrite.
+- The thing to remember is said once, plainly, near the end of its sentence.
+- Length: about 150 English words a minute; Thai 230 to 300 syllables a minute with synthetic voices, slower for a calm
+  story. `studio timeline` gives the real length as soon as there is a voice, and an estimate before.
+- Numbers may stand as digits. In Thai "2014" is taken as สองพันสิบสี่; read another way, write both:
+  `[[2014|สองศูนย์หนึ่งสี่]]` (`thai.md`).
+- Silence is written too: `"gap": 0.8` before the line that matters.
 
-## 2. TTS
+## Stand-in voice
 
-- Generate **per section / chapter**, not one long file: retakes are cheap, and the gaps between sections become
-  edit points.
-- 2 takes per section is usually enough; pick by ear-proxy (transcribe both, compare with the script, check
-  names), then keep the pick in a data file (`vo/picks.json`), not hard-coded in the mixer.
-- Audio tags (whisper, laugh, pause …) change the read a lot; ask how often the user wants them.
-- If a word is mispronounced, respell it phonetically **in the TTS prompt only**; captions keep the normal spelling.
-- Keep every generated file organised in one place (one project / folder / flow in the TTS tool), named by
-  section and take. Ask the user before paid generation.
+`studio voice my-film` speaks every line that has no recording with a voice of this computer, offline. Pictures and rhythm
+can be judged on it. It is not for publishing: say so when you show it.
 
-## 3. Timing (for captions and cues)
+- Windows: Pattara for Thai (Settings > Time & language > Speech > Add voices), others for other languages.
+  macOS: Kanya.
+- `--engine edge` uses Microsoft Edge's online voices (th-TH-NiwatNeural, th-TH-PremwadeeNeural, ...). Unofficial, no
+  licence to publish, and the script goes to Microsoft: ask first.
+- A changed line is spoken again; the others stay. `--rate 1.1`, `--voice NAME`, `--line hook`: how a line was spoken is
+  remembered, and a new line follows the others.
 
-- Prefer **forced alignment of the known script** over speech recognition for caption times: the text is already
-  correct. ElevenLabs' transcription on a generated clip returns the prompt's phrases with word times; any forced
-  aligner works. Whisper invents spellings for Thai names, so its text is never the caption text.
-- Use Whisper only to compare takes, in ONE process with the model loaded once, and only on takes still in play.
-  Two parallel `whisper` CLI loops on a busy machine took 25 minutes for 5 files.
-- Write the result to one `timeline.json` (sections, lines, word times, chosen takes). The film page and the mixer
-  both read it (`html-gsap-motion.md` §One timeline).
-- Windows: `PYTHONUTF8=1` (Whisper crashes printing Thai otherwise).
+## The real voice
 
-## 4. Level
+| Source | How it comes in |
+|---|---|
+| A person, line by line | `audio/voice/<id>.wav` (or .mp3, .m4a). It is never replaced |
+| A person, in one go | `studio voice my-film --take take.wav` finds each line and cuts it out. Of a line begun or said more than once, the last good time counts. It names the lines it did not find, to be recorded alone, and what it did not use |
+| A paid voice (ElevenLabs, Paxa Labs, ...) | generate line by line or section by section, save under the same names. Price first, one take first |
+| An open model on the user's graphics card (VoxCPM2, Apache-2.0, 8 GB; not tested here) | the same |
 
-- Even out line levels before the mix (normalise each line toward one RMS target) so no line sinks under the
-  music; `scripts/check_sfx.py` measures voice clarity per line.
+A cloned voice needs the clear consent of the person it belongs to. Check that the licence of a voice covers what the
+film is for: OpenJaiTTS, for example, is non-commercial.
+
+For generated takes:
+- Give the model the words as they are spoken, the captions the words as they are written: `[[Steam|สตีม]]` does both.
+- Tags such as [whispers] change the whole reading: one or two in a film, never on the first line.
+- Judge a take by measuring: `studio align` prints how well it matches the script and what it heard instead.
+
+## Timing
+
+`studio align my-film` finds the time of every word: OpenThai2.1 ASR Edge for Thai, faster-whisper for others, both on this
+computer. It aligns the script to the sound; it does not guess the text. It says:
+
+- `match 86%`: how sure it is. A synthetic voice often gets 60 to 90.
+- "not heard": a word the recording leaves out or swallows.
+- "the recording says something else": script against what was heard. Either the take or the script is wrong.
+- "no Thai reading for ...": a foreign word whose time is a guess. Write its reading.
+
+On three synthetic Thai voices, half of the words began within 28 to 41 ms of the time the voice itself reports, about one
+frame, and nine in ten within 70 to 125 ms.
+
+After a new take: `studio align` (or `voice`), then `studio timeline`. Everything that hangs on a word moves with it. Then
+look at `qa` and `events` again, since gaps have changed.
