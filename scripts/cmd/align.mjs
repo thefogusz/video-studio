@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spoken, unbar } from "../../assets/film/lib/timeline.js";
-import { fail, HOME, python, readJson, run, SKILL, venvPython, writeWhole } from "../lib/home.mjs";
+import { fail, HOME, python, readJson, run, STUDIO, venvPython, writeWhole } from "../lib/home.mjs";
 import { alignKey, openProject } from "../lib/project.mjs";
 import { THAI } from "../lib/tools.mjs";
 
@@ -29,7 +29,7 @@ export function canHear(lang) {
 
 export function models(lang) {
   const thai = lang.startsWith("th");
-  if (thai && !fs.existsSync(path.join(THAI.dir, "ctc.onnx"))) fail(`the Thai model is not installed: run  node "${path.join(SKILL, "scripts", "studio.mjs")}" setup --thai`);
+  if (thai && !fs.existsSync(path.join(THAI.dir, "ctc.onnx"))) fail(`the Thai model is not installed: run  ${STUDIO} setup --thai`);
   return { model: THAI.dir, cache: path.join(HOME, "models", "whisper"), lang };
 }
 

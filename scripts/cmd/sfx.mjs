@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fail, readJson, run, SKILL, venvPython, WIN } from "../lib/home.mjs";
+import { fail, readJson, run, STUDIO, venvPython, WIN } from "../lib/home.mjs";
 import { openProject, soundBook } from "../lib/project.mjs";
 import { findCodex } from "../lib/tools.mjs";
 import { pyJson } from "./align.mjs";
@@ -26,7 +26,7 @@ const hash = x => createHash("sha1").update(JSON.stringify(x)).digest("hex").sli
 
 const earshot = () => {
   const exe = path.join(path.dirname(venvPython() ?? "x"), WIN ? "earshot.exe" : "earshot");
-  return fs.existsSync(exe) ? exe : fail(`earshot is not installed: run  node "${path.join(SKILL, "scripts", "studio.mjs")}" setup`);
+  return fs.existsSync(exe) ? exe : fail(`earshot is not installed: run  ${STUDIO} setup`);
 };
 
 export async function main({ pos: [target = "."], o }) {

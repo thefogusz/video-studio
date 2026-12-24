@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fail, ffmpeg, run, SKILL } from "../lib/home.mjs";
+import { fail, ffmpeg, run, STUDIO } from "../lib/home.mjs";
 import { openProject, projectOf } from "../lib/project.mjs";
 import { BOB } from "../lib/tools.mjs";
 
@@ -14,7 +14,7 @@ export const help = `3d <scene.pipe> [project]                     a small ray-t
 export const options = { look: false, frames: 0, spp: 0, size: "", fps: 0, name: "" };
 
 export async function main({ pos: [scene, target], o }) {
-  if (!fs.existsSync(BOB.file)) fail(`Bob is not installed: run  node "${path.join(SKILL, "scripts", "studio.mjs")}" setup --3d`);
+  if (!fs.existsSync(BOB.file)) fail(`Bob is not installed: run  ${STUDIO} setup --3d`);
   if (scene === "spec") { const r = run(BOB.file, ["spec", ...(target ? [target] : [])]); console.log((r.out || r.err).trim()); return r.ok; }
   if (!scene || !fs.existsSync(scene)) fail(scene ? `no such file: ${scene}` : "name the scene: studio 3d lamp.pipe my-film");
   const { dir } = openProject(target ?? projectOf(scene)), name = o.name || path.parse(scene).name, text = fs.readFileSync(scene, "utf8"), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "studio_3d_"));

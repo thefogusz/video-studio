@@ -2,14 +2,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { launch } from "../lib/browser.mjs";
-import { HOME, resolvePackage, run, SKILL, venvPython, WIN } from "../lib/home.mjs";
+import { HOME, resolvePackage, run, SKILL, STUDIO, venvPython, WIN } from "../lib/home.mjs";
 import { BOB, CINETIC, findCodex, NODE, THAI } from "../lib/tools.mjs";
 
 export const help = `doctor                                       what is installed, what is missing, how to add it`;
 export const options = {};
 
 export async function main() {
-  const studio = `node "${path.join(SKILL, "scripts", "studio.mjs")}"`, rows = [];
+  const rows = [];
   let broken = false;
   const row = (ok, name, detail, fix, need = true) => { rows.push([ok ? "ok" : need ? "MISSING" : "-", name, ok ? detail : `${detail ? detail + ". " : ""}${fix}`]); if (!ok && need) broken = true; };
 
@@ -21,26 +21,28 @@ export async function main() {
   row(ff.ok && !old && !lacks.length, "ffmpeg", version ?? "", old ? "5.1 or newer is needed: https://ffmpeg.org/download.html has builds for every system" : ff.ok ? `this build lacks ${lacks.join(", ")}: install a full build` : "winget install Gyan.FFmpeg | brew install ffmpeg | apt install ffmpeg");
   for (const [name, want] of Object.entries(NODE)) {
     const at = resolvePackage(`${name}/package.json`), have = at && JSON.parse(fs.readFileSync(at, "utf8")).version;
-    row(!!have, name, have ? have + (have === want ? "" : ` (tested with ${want})`) : "", `${studio} setup`);
+    row(!!have, name, have ? have + (have === want ? "" : ` (tested with ${want})`) : "", `${STUDIO} setup`);
   }
   let browser = "";
   if (resolvePackage("playwright-core")) try { const b = await launch(); browser = b.version(); await b.close(); } catch { /* reported below */ }
-  row(!!browser, "headless browser", browser, `${studio} setup`);
+  row(!!browser, "headless browser", browser, `${STUDIO} setup`);
   const py = venvPython(), pip = py ? JSON.parse(run(py, ["-m", "pip", "list", "--format", "json", "--disable-pip-version-check"]).out || "[]") : [];
-  const has = n => pip.find(p => p.name.toLowerCase() === n)?.version;
-  row(!!(has("numpy") && has("scipy")), "python tools", `numpy ${has("numpy")}, scipy ${has("scipy")}`, `${studio} setup`);
-  row(!!has("earshot"), "sound effects (earshot)", has("earshot"), `${studio} setup`);
+  const has = n => pip.find(p => p.name.toLowerCase() === n)?.version, there = (...names) => names.filter(has).map(n => `${n} ${has(n)}`).join(", ");
+  row(!!(has("numpy") && has("scipy")), "python tools", there("numpy", "scipy"), `${STUDIO} setup`);
+  row(!!has("earshot"), "sound effects (earshot)", has("earshot"), `${STUDIO} setup`);
 
   const model = Object.entries(THAI.files).every(([f, [, size]]) => fs.existsSync(path.join(THAI.dir, f)) && fs.statSync(path.join(THAI.dir, f)).size === size);
-  row(model && !!has("pythainlp"), "Thai word times", "OpenThai2.1 ASR Edge", `${studio} setup --thai`, false);
-  row(!!has("faster-whisper"), "other languages", `faster-whisper ${has("faster-whisper")}`, `${studio} setup --whisper`, false);
-  row(fs.existsSync(BOB.file), "3D (Bob)", BOB.version, `${studio} setup --3d`, false);
-  row(fs.existsSync(CINETIC.skill) && !!has("skia-python"), "Cinetic", CINETIC.skill, `${studio} setup --cinetic`, false);
+  const thai = model && !!has("pythainlp");
+  row(thai, "Thai word times", thai && "OpenThai2.1 ASR Edge", `${STUDIO} setup --thai`, false);
+  row(!!has("faster-whisper"), "other languages", there("faster-whisper"), `${STUDIO} setup --whisper`, false);
+  const bob = fs.existsSync(BOB.file), cinetic = fs.existsSync(CINETIC.skill) && !!has("skia-python");
+  row(bob, "3D (Bob)", bob && BOB.version, `${STUDIO} setup --3d`, false);
+  row(cinetic, "Cinetic", cinetic && CINETIC.skill, `${STUDIO} setup --cinetic`, false);
   const codex = findCodex();
   row(!!codex, "Codex (more sounds)", codex ? run(codex, ["--version"]).out.trim() : "", "optional: the Codex app with its Sound plugin, signed in with ChatGPT", false);
   const voices = WIN ? run("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(SKILL, "scripts", "win", "voice.ps1"), "-List"]).out : process.platform === "darwin" ? run("say", ["-v", "?"]).out : "";
   const thaiVoice = voices.split(/\r?\n/).find(v => /th[-_]TH/.test(v));
-  row(!!thaiVoice, "Thai scratch voice", thaiVoice?.replace(/\s+/g, " ").trim().slice(0, 50), WIN ? "Windows Settings > Time & language > Speech > Add voices > Thai" : `${studio} setup --edge`, false);
+  row(!!thaiVoice, "Thai scratch voice", thaiVoice?.replace(/\s+/g, " ").trim().slice(0, 50), WIN ? "Windows Settings > Time & language > Speech > Add voices > Thai" : `${STUDIO} setup --edge`, false);
 
   const free = fs.existsSync(HOME) ? fs.statfsSync(HOME) : null;
   for (const r of rows) console.log(`${r[0].padEnd(8)} ${r[1].padEnd(22)} ${r[2]}`);

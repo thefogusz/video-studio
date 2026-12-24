@@ -10,6 +10,7 @@ import os from "node:os";
 import path from "node:path";
 
 export const SKILL = path.resolve(import.meta.dirname, "..", "..");
+export const STUDIO = `node "${path.join(SKILL, "scripts", "studio.mjs")}"`;                    // as someone would type it, also with a space in the path
 export const HOME = path.resolve(process.env.VIDEO_STUDIO_HOME || path.join(os.homedir(), ".video-studio"));
 export const WIN = process.platform === "win32";
 
@@ -73,7 +74,7 @@ export function python(script, args, { capture = false, optional = false } = {})
   const exe = venvPython();
   if (!exe) {
     if (optional) return { ok: false, out: "", err: "no venv" };
-    fail("the Python tools are not installed: run  node " + path.join(SKILL, "scripts", "studio.mjs") + " setup");
+    fail(`the Python tools are not installed: run  ${STUDIO} setup`);
   }
   return run(exe, [path.join(SKILL, "scripts", "py", script), ...args.map(String)], {
     stdio: capture ? ["ignore", "pipe", "inherit"] : "inherit",

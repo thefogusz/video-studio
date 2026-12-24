@@ -162,6 +162,15 @@ test("options: values, flags, and a typo that is not swallowed", () => {
   assert.throws(() => parse(["--fps", "fast"], spec), /needs a number/);
 });
 
+test("doctor on a computer without the tools names what to run, and nothing it does not know", () => {
+  const studio = (...args) => spawnSync(process.execPath, [path.join(SKILL, "scripts", "studio.mjs"), ...args], { encoding: "utf8", env: { ...process.env, VIDEO_STUDIO_HOME: at("empty home") } }), r = studio("doctor");
+  assert.equal(r.status, 1, r.stderr);
+  assert.doesNotMatch(r.stdout, /undefined|null|NaN/);
+  for (const [name, option] of [["python tools", ""], ["other languages", " --whisper"], ["3D \\(Bob\\)", " --3d"], ["Cinetic", " --cinetic"]])
+    assert.match(r.stdout, new RegExp(`^(MISSING|-) +${name} +node ".*studio\\.mjs" setup${option}$`, "m"));
+  assert.match(studio("new", at("no film")).stderr, /run {2}node ".*studio\.mjs" setup$/m);              // in quotes: the path can hold a space
+});
+
 test("the size of the picture", () => {
   assert.deepEqual(frameSize(null), [1080, 1920]);
   assert.deepEqual(frameSize({ timeline: { size: [1080, 1080] } }, ""), [1080, 1080]);

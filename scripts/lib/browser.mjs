@@ -1,7 +1,7 @@
 // Open a seekable page (window.seek(t), window.DURATION) in headless Chrome and photograph exact moments of it.
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { fail, HOME, resolvePackage, SKILL } from "./home.mjs";
+import { fail, HOME, resolvePackage, STUDIO } from "./home.mjs";
 import { serve } from "./server.mjs";
 
 // Not here on purpose: --disable-frame-rate-limit. With it an open page that does nothing keeps 2.6 processor cores busy,
@@ -16,7 +16,7 @@ let chromium;
 async function playwright() {
   if (chromium) return chromium;
   const at = resolvePackage("playwright-core");
-  if (!at) fail(`playwright-core is not installed: run  node ${path.join(SKILL, "scripts", "studio.mjs")} setup`);
+  if (!at) fail(`playwright-core is not installed: run  ${STUDIO} setup`);
   process.env.PLAYWRIGHT_BROWSERS_PATH ??= path.join(HOME, "browsers");
   const mod = await import(pathToFileURL(at).href);
   return chromium = mod.chromium ?? mod.default.chromium;
@@ -39,7 +39,7 @@ export async function launch({ gpu = false, ownFrames = false } = {}) {
     // Nobody waits long for a browser to close, there is nothing in it to save (see the end of studio.mjs).
     const browser = await chrome.launch({ executablePath, args }), close = browser.close.bind(browser);
     return Object.assign(browser, { ownFrames, close: () => Promise.race([close().catch(() => { }), new Promise(r => setTimeout(r, 1000))]) });
-  } catch (e) { fail(`the browser did not start (${e.message.split("\n")[0]}). Run  node ${path.join(SKILL, "scripts", "studio.mjs")} setup`); }
+  } catch (e) { fail(`the browser did not start (${e.message.split("\n")[0]}). Run  ${STUDIO} setup`); }
 }
 
 // A page that draws only when told. Playwright cannot ask for one, so the browser is asked directly, in a context of ours.

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fail, resolvePackage, SKILL } from "../lib/home.mjs";
+import { fail, resolvePackage, SKILL, STUDIO } from "../lib/home.mjs";
 import { frameSize } from "../lib/project.mjs";
 
 export const help = `new <folder>                                 start a film project
@@ -22,7 +22,7 @@ export async function main({ pos: [target], o }) {
   const dir = path.resolve(target), size = frameSize(null, o.size);
   if (fs.existsSync(dir) && fs.readdirSync(dir).length) fail(`${dir} is not empty`);
   const gsap = resolvePackage("gsap/dist/gsap.min.js");
-  if (!gsap) fail(`gsap is not installed: run  node ${path.join(SKILL, "scripts", "studio.mjs")} setup`);
+  if (!gsap) fail(`gsap is not installed: run  ${STUDIO} setup`);
   copyFolder(path.join(SKILL, "assets", "film"), dir);
   fs.copyFileSync(gsap, path.join(dir, "lib", "gsap.min.js"));
   for (const d of ["audio/voice", "audio/sfx", "audio/beds", "audio/music", "fonts", "img"]) fs.mkdirSync(path.join(dir, d), { recursive: true });

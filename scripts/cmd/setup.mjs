@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fail, HOME, run, SKILL, systemPython, venvPython, WIN } from "../lib/home.mjs";
+import { fail, HOME, run, STUDIO, systemPython, venvPython, WIN } from "../lib/home.mjs";
 import { BOB, CINETIC, download, NODE, requirements, THAI } from "../lib/tools.mjs";
 
 export const help = `setup [--thai --3d --cinetic --whisper --edge]  install the tools once per machine
@@ -60,7 +60,7 @@ export async function main({ o }) {
     must(git("fetch", "-q", "--depth", "1", CINETIC.repo, CINETIC.commit), "downloading Cinetic");
     must(git("-c", "advice.detachedHead=false", "checkout", "-q", "-f", CINETIC.commit), "unpacking Cinetic");
   });
-  console.log(`done. Check with:  node "${path.join(SKILL, "scripts", "studio.mjs")}" doctor`);
+  console.log(`done. Check with:  ${STUDIO} doctor`);
 }
 
 // npm through node itself: npm.cmd and npm.ps1 are blocked or broken in too many Windows shells
