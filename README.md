@@ -116,13 +116,18 @@ By running it, on Windows 11 with Node 25, Python 3.11 and ffmpeg 9, in December
   names for every folder, the one with the tools too.
 - Colours of the finished file at most 2 of 255 away from the page. Loudness within 0.05 LU of ffmpeg's own meter. Half of
   the words timed to within 28 to 41 ms in Thai, on three synthetic voices, and 42 to 49 ms in English, on one.
+- `render --gpu` with an NVIDIA RTX 2070 SUPER: text (Thai too), filters, blend modes, masks, SVG, canvases, WebGL, 3D
+  transforms and iframes held against photographs, and all 3214 frames of a film in WebGL against the same film rendered
+  the usual way: 0.5 of 255 apart on average.
 - Agents that had never seen it made a film and a recut with `SKILL.md` and the guides it names.
 
-Not tested: macOS and Linux; ffmpeg older than 9; the timelines opened in Premiere, Resolve or Final Cut; real people
+Not tested: macOS and Linux; graphics cards by AMD and Intel (`render --gpu` compares before it starts, and goes the usual
+way where the card cannot); ffmpeg older than 9; the timelines opened in Premiere, Resolve or Final Cut; real people
 (every take was a synthetic voice) and noisy rooms; paid voices. How anything sounds has been measured, not judged by a
 listener.
 
-`npm test` runs the checks that stay: about a minute, without the picture and sound part where `setup` has not been run.
+`npm test` runs the checks that stay: about a minute and a half, without the picture and sound part where `setup` has not
+been run.
 
 ## Licence
 

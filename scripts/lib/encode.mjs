@@ -52,9 +52,14 @@ function average(shots, format) {
   });
 }
 
-// Render frames [first, last) of the page to file. Frame n shows the time n / fps.
-// blur: { samples, shutter }: how many moments across the open shutter (0.5 = half the frame, film-like) become one
-// frame. samples null: only where the page asks for it (window.BLUR = [[from, to, samples], ...]).
+// The moments that become the frame at t: one, or for motion blur several across the open shutter (0.5 = half the frame,
+// film-like). samples null: only where the page asks for it (window.BLUR = [[from, to, samples], ...]).
+export function instants(t, fps, { samples, shutter }, asked) {
+  const n = samples ?? Math.max(1, ...asked.filter(([a, b]) => t >= a && t <= b).map(r => r[2]));
+  return Array.from({ length: n }, (_, k) => t + shutter * k / n / fps);
+}
+
+// Render frames [first, last) of the page to file. Frame n shows the time n / fps. blur: { samples, shutter }, as above
 export async function renderFrames(url, file, o) {
   const { fps, first, last, width, height, scale = 1, workers = defaultWorkers(), format = "png", alpha = false, gpu = false, blur = { samples: null, shutter: .5 }, onProgress } = o;
   const total = last - first, pool = Math.min(workers, total);
@@ -99,10 +104,9 @@ export async function renderFrames(url, file, o) {
       if (i >= total) break;
       while (i - written > pool * 4 && !stop) await new Promise(r => waiting.push(r));     // do not pile up frames in memory
       const n = first + i, t = n / fps, take = async () => {
-        const samples = blur.samples ?? Math.max(1, ...film.blur.filter(([a, b]) => t >= a && t <= b).map(r => r[2]));
         const shots = [];
-        for (let k = 0; k < samples; k++) shots.push(await shoot(film, t + blur.shutter * k / samples / fps, { format }));
-        return samples > 1 ? average(shots, format) : shots[0];
+        for (const moment of instants(t, fps, blur, film.blur)) shots.push(await shoot(film, moment, { format }));
+        return shots.length > 1 ? average(shots, format) : shots[0];
       };
       let shot;
       try { shot = await limit(take(), 120000, `frame ${n}`); }                     // seconds on a busy computer, never minutes
@@ -131,7 +135,7 @@ export async function renderFrames(url, file, o) {
     fs.rmSync(file, { force: true });
     throw e;
   }
-  return { frames: total, workers: pool, problems: [...problems] };
+  return { frames: total, by: `${pool} browser${pool > 1 ? "s" : ""}`, problems: [...problems] };
 }
 
 // How two PNG shots differ: the largest difference of a colour value (0 to 255), how many pixels differ, and where.
@@ -150,11 +154,14 @@ export function shotDifference(a, b, width) {
   return count ? { most, count, box: [x0, y0, x1, y1] } : none;
 }
 
+// Where to look before a long run: twice in every shot, or sixteen times across the film.
+export const moments = (film, shots = []) => shots.length > 1 && shots.length <= 12 ? shots.flatMap(s => [.35, .9].map(k => s.start + (s.end - s.start) * k)) : Array.from({ length: 16 }, (_, i) => film.duration * (i + .37) / 16);
+
 // A frame must depend on its time only. Reach the same moments from two directions and compare: random numbers, clocks and
 // "remember the last frame" code show up here, before they flicker in the render. Gives back what is wrong, in words.
-export async function seekCheck(film, shots = []) {
-  const step = 1 / 30, bad = [], order = shots.length > 1 && shots.length <= 12 ? shots.flatMap(s => [.35, .9].map(k => s.start + (s.end - s.start) * k)) : Array.from({ length: 16 }, (_, i) => film.duration * (i + .37) / 16);
-  const own = (await moving(film, order.flatMap(t => [Math.max(0, t - step), t]))).map(x => `${x}, which runs on its own clock and not the film's: move it in film.onFrame`);
+export async function seekCheck(film, shots) {
+  const step = 1 / 30, bad = [], order = moments(film, shots);
+  const own = (await moving(film, order)).map(x => `${x}, which runs on its own clock and not the film's: move it in film.onFrame`);
   const forward = [];
   for (const t of order) { await shoot(film, Math.max(0, t - step)); forward.push(await shoot(film, t)); }
   for (let i = order.length - 1; i >= 0; i--) {

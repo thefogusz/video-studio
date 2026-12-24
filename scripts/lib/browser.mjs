@@ -4,12 +4,14 @@ import { pathToFileURL } from "node:url";
 import { fail, HOME, resolvePackage, STUDIO } from "./home.mjs";
 import { serve } from "./server.mjs";
 
-// Not here on purpose: --disable-frame-rate-limit. With it an open page that does nothing keeps 2.6 processor cores busy,
-// so four browsers bring the whole computer to a stop, and a picture takes as long as without it.
+// Not here on purpose: FREE. With it an open page that does nothing keeps 2.6 processor cores busy, so four browsers bring the
+// whole computer to a stop, and a picture takes as long as without it. Only a page that draws into a canvas (direct.mjs) is
+// held up by the beat of the screen, 17 ms a frame against 6, and that is one browser, which is never idle.
 const FLAGS = ["--force-color-profile=srgb", "--font-render-hinting=none", "--disable-lcd-text", "--hide-scrollbars", "--mute-audio",
   "--disable-partial-raster",                                                   // redraw a changed tile whole: pixels must not depend on the frame before
   "--run-all-compositor-stages-before-draw", "--disable-checker-imaging",       // never photograph half-decoded images; also twice as fast (52 -> 22 ms)
   "--autoplay-policy=no-user-gesture-required"];
+const FREE = ["--disable-frame-rate-limit", "--disable-gpu-vsync"];
 const GPU = { win32: ["--use-gl=angle", "--use-angle=d3d11"], darwin: ["--use-gl=angle", "--use-angle=metal"], linux: ["--use-gl=angle", "--use-angle=gl-egl"] };
 
 let chromium;
@@ -30,10 +32,10 @@ async function playwright() {
 // ownFrames: the shell draws a frame when it is told to, and hands over the picture of that frame. It takes half the time
 // of a screenshot, and four browsers no longer wait for each other. Not on a Mac, where Chromium cannot do it, and not for a
 // page with another scale or without a background. Such a browser draws nothing by itself: an ordinary page would hang in it.
-export async function launch({ gpu = false, ownFrames = false } = {}) {
+export async function launch({ gpu = false, ownFrames = false, free = false } = {}) {
   const chrome = await playwright();
   ownFrames &&= !gpu && process.platform !== "darwin" && !process.env.VIDEO_STUDIO_BROWSER;
-  const args = [...FLAGS, ...(ownFrames ? ["--enable-begin-frame-control"] : []), ...(gpu ? ["--ignore-gpu-blocklist", "--enable-gpu-rasterization", ...(GPU[process.platform] ?? [])] : ["--disable-gpu"])];
+  const args = [...FLAGS, ...(free ? FREE : []), ...(ownFrames ? ["--enable-begin-frame-control"] : []), ...(gpu ? ["--ignore-gpu-blocklist", "--enable-gpu-rasterization", ...(GPU[process.platform] ?? [])] : ["--disable-gpu"])];
   const executablePath = process.env.VIDEO_STUDIO_BROWSER || undefined;
   try {
     // Nobody waits long for a browser to close, there is nothing in it to save (see the end of studio.mjs).
@@ -148,14 +150,14 @@ function takeAway(film) {
 }
 
 // What the film sets in motion that runs by itself: CSS transitions and animations, element.animate(). Paused ones whose time
-// seek() sets are fine.
+// seek() sets are fine. Looks at each of the times, and a thirtieth of a second before it.
 export async function moving(film, times) {
   await film.empty;
   const names = await act(film, async times => {
     const html = document.documentElement, found = new Set();
     window.__away?.(false);
     html.toggleAttribute("data-studio-live", true);
-    for (const t of times) {
+    for (const t of times.flatMap(t => [Math.max(0, t - 1 / 30), t])) {
       await window.__goto(t);
       for (const a of document.getAnimations()) {
         const e = a.effect?.target;

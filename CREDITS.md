@@ -59,6 +59,11 @@ Read for ideas, numbers and mistakes to avoid, then tested and written anew. No 
 [affaan-m/ecc](https://github.com/affaan-m/ecc),
 the [GameSlash game-making guide](https://gameslash.app/tools/game-making-guide.md) for free sound tools.
 
+**Rendering on the graphics card:** [HTML in canvas](https://github.com/WICG/html-in-canvas) by the WICG and
+[Chrome's notes on it](https://developer.chrome.com/blog/html-in-canvas-ot-changes),
+[how iLoveVideoEditor cut its frame time](https://dev.to/ilovevideoeditor/how-we-cut-our-browser-video-renderers-frame-time-by-80-3db1),
+[Remotion's web renderer](https://www.remotion.dev/docs/web-renderer/).
+
 **Other routes:** [diffusionstudio/lottie](https://github.com/diffusionstudio/lottie),
 [adithya-s-k/manim_skill](https://github.com/adithya-s-k/manim_skill), and the documentation of Remotion, Manim, Whisper and
 FFmpeg.

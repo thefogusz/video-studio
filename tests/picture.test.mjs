@@ -2,24 +2,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
-import { after, test } from "node:test";
+import { test } from "node:test";
 import { launch, openFilm, serveProject, shoot } from "../scripts/lib/browser.mjs";
-import { HOME, SKILL } from "../scripts/lib/home.mjs";
+import { SKILL } from "../scripts/lib/home.mjs";
 import { openProject } from "../scripts/lib/project.mjs";
-
-const there = fs.existsSync(path.join(HOME, "browsers")) && !spawnSync("ffmpeg", ["-version"]).error, skip = !there && "the browser or ffmpeg is not installed";
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "studio_picture_")), env = { ...process.env, PYTHONUTF8: "1" };
-after(() => fs.rmSync(dir, { recursive: true, force: true }));
-const studio = (...args) => spawnSync(process.execPath, [path.join(SKILL, "scripts", "studio.mjs"), ...args], { encoding: "utf8", env, cwd: SKILL });      // a browser that is still closing would hold a folder it was started in
-const page = (name, html) => { fs.mkdirSync(path.join(dir, name), { recursive: true }); fs.writeFileSync(path.join(dir, name, "film.html"), `<!doctype html><meta charset="utf-8"><body style="margin:0;overflow:hidden">${html}`); return path.join(dir, name); };
-const pixels = (file, w, h) => { const r = spawnSync("ffmpeg", ["-v", "error", "-i", file, "-vf", `scale=in_color_matrix=bt709:in_range=tv,format=rgb24,scale=${w}:${h}:flags=area`, "-fps_mode", "passthrough", "-f", "rawvideo", "-"], { maxBuffer: 1 << 28 }); return r.stdout; };
-
-// Frame n is a plain grey of 8 n, beside three colours.
-const COUNT = `<div id=stage style="width:320px;height:240px;position:relative"><i id=g style="position:absolute;inset:0 0 120px 0"></i>
-  ${["#c04040", "#3060c0", "#f0c020", "#ffffff"].map((c, i) => `<i style="position:absolute;top:120px;height:120px;left:${i * 80}px;width:80px;background:${c}"></i>`).join("")}</div>
-  <script>window.DURATION = 1; window.seek = t => { const n = Math.round(t * 30) * 8; g.style.background = "rgb(" + [n, n, n] + ")"; };</script>`;
+import { COUNT, dir, page, pixels, skip, studio, sums } from "./pages.mjs";
 
 test("every frame arrives once, in order, in its own colours", { skip }, () => {
   const r = studio("render", page("count", COUNT), path.join(dir, "count.mp4"), "--size", "320x240", "--workers", "2");
@@ -50,7 +38,7 @@ test("text cut into words keeps its lines and its bold parts", { skip }, async (
 });
 
 test("a part put into an earlier render leaves the other frames as they were", { skip }, () => {
-  const html = path.join(dir, "count", "film.html"), old = path.join(dir, "count_v001.mp4"), sums = f => spawnSync("ffmpeg", ["-v", "error", "-i", f, "-map", "0:v", "-f", "framemd5", "-"], { encoding: "utf8" }).stdout.split("\n").filter(l => l && l[0] !== "#").map(l => l.split(",").at(-1).trim());
+  const html = path.join(dir, "count", "film.html"), old = path.join(dir, "count_v001.mp4");
   fs.writeFileSync(html, fs.readFileSync(html, "utf8").replace("window.DURATION = 1", "window.DURATION = 4"));
   assert.equal(studio("render", path.join(dir, "count"), path.join(dir, "long.mp4"), "--size", "320x240").status, 0);
   fs.writeFileSync(html, fs.readFileSync(html, "utf8").replace("#c04040", "#40c040"));
@@ -62,6 +50,13 @@ test("a part put into an earlier render leaves the other frames as they were", {
 });
 
 // The commands an author looks with, each on a new project and on the film made from it
+test("a render that cannot start leaves nothing behind", { skip }, () => {
+  const film = page("none", COUNT), into = path.join(dir, "text_v001.mp4");
+  fs.writeFileSync(into, "not a film");
+  for (const wrong of [["--into", into], ["--format", "bmp"], ["--blur", "much"]]) assert.equal(studio("render", film, path.join(dir, "text.mp4"), ...wrong).status, 1, wrong.join(" "));
+  assert.deepEqual(fs.readdirSync(dir).filter(f => /^text/.test(f)), ["text_v001.mp4"]);
+});
+
 test("a new project can be looked at, checked and rendered straight away", { skip }, () => {
   const film = path.join(dir, "fresh"), ok = (...args) => { const r = studio(...args); assert.equal(r.status, 0, `${args.join(" ")}\n${r.stdout}${r.stderr}`); return r.stdout; };
   ok("new", film, "--size", "360x640", "--lang", "en");
