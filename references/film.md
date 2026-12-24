@@ -180,12 +180,12 @@ As a guide, on a desktop with 16 threads 641 frames of 1080 x 1920 took 23 s wit
 and 65 s with three beside a game and other jobs. Windows 11 keeps the work of a window that is not in front on the small
 cores, which about doubles the time. Motion blur multiplies the time of the stretch that uses it.
 
-`--gpu` takes about half the time for a film of type and a third for one full of 3D: with an RTX 2070 SUPER, 361 frames
-of type took 3.5 s instead of 6.5, and 3214 frames of WebGL 2 min 45 s instead of 7 min 33 s. One page is drawn into a
-canvas on the card, and the card's own encoder makes the film. First two moments of every shot, or 16 across the film,
-are drawn both ways and compared. Where one differs, or the computer has no such card, `render` says why and photographs
-every frame as usual. Known to differ: a box in 3D whose back is hidden, and `backdrop-filter`. What shows only between
-those moments is not compared: look at the finished film, and if something is wrong there, `--gpu --format png` takes
-photographs with the help of the card. The film looks the same and is up to a third larger; an edge may lie half a pixel
-away from where `stills` shows it. The page needs a `#stage`. A part goes `--into` a film by whoever encoded that film,
-with or without `--gpu`.
+`--gpu` is faster with one browser than the usual way with four: with an RTX 2070 SUPER, 361 frames of type took 3.5 s
+instead of 6.5, and 3214 frames of WebGL 2 min 45 s instead of 3 min 29 s, or 7 min 33 s where memory allowed only one.
+The page is drawn into a canvas on the card, and the card's own encoder makes the film. First two moments of every shot,
+or 16 across the film, are drawn both ways and compared. Where one differs, or the computer has no such card, `render`
+says why and photographs every frame as usual. Known to differ: a box in 3D whose back is hidden, and `backdrop-filter`.
+What shows only between those moments is not compared: look at the finished film, and if something is wrong there,
+`--gpu --format png` takes photographs with the help of the card. The film looks the same, and its file came out a
+quarter larger for type and a fifth smaller for film grain. An edge may lie half a pixel away from where `stills` shows
+it. The page needs a `#stage`. A part goes `--into` a film by whoever encoded that film, with or without `--gpu`.

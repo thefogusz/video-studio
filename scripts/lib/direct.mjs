@@ -163,7 +163,8 @@ export async function direct(film, shots, { width, height, size, scale, fps, crf
   const photos = [];
   for (const t of order) photos.push((await shoot(film, t)).toString("base64"));
   // 4 more than x264's crf looks the same: the pictures are 1 dB closer to the page for a film full of grain, 2 dB further
-  // from it for plain type, which nobody sees at 57 dB. The file is up to a third larger.
+  // from it for plain type, which nobody sees at 57 dB. The file came out a quarter larger for type and
+  // a fifth smaller for grain.
   await ask(setUp, { how, width, height, scale, quantizer: Math.min(51, crf + 4) });
   for (let i = 0; i <= order.length; i++) {
     const n = i % order.length, back = order[i - 1], wrong = await ask(x => window.__card.trial(x), { t: order[n], photo: photos[n], back });

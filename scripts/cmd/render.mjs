@@ -17,8 +17,9 @@ export const help = `render [project | page.html] [film.mp4]         picture + s
   --blur auto|0|N      motion blur: where the film asks for it (default), nowhere, or N moments in every frame; --shutter 0.5
   --alpha              no background (that of #stage is left out), to .mov (ProRes 4444) or .webm
   --size 1080x1920 --fps 30 --scale 2 (4K from the same page)
-  --gpu                draw and encode on the graphics card: half the time or less. A few moments are compared with
-                       photographs first; where they differ, or without such a card, it says why and photographs every frame
+  --gpu                draw and encode on the graphics card: one browser is then faster than four without it. A few moments
+                       are compared with photographs first; where they differ, or without such a card, it says why and
+                       photographs every frame
   --format png|jpeg    photographs, also with --gpu; jpeg is about twice as fast for photo or grain-heavy frames
   --crf 16 --preset medium --workers N (the last two only for photographs) --no-audio --audio FILE --lax`;
 

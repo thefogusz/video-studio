@@ -76,7 +76,8 @@ picture, cut, sound, captions, final check. Every cut moves what comes after it.
 9. **Show.** `studio preview my-film` (run it in the background) plays it with sound. The user clicks on the picture
    to leave notes in `notes.json`; `studio stills my-film --notes` photographs them.
 10. **Render.** `studio render my-film --draft` to judge motion, then without `--draft`: `my-film/out/film_v001.mp4`.
-    On a computer with a graphics card add `--gpu`: half the time or less. Where the card cannot, it says why and goes on.
+    On a computer with a graphics card add `--gpu`: one browser is then faster than four without it. Where the
+    card cannot, it says why and goes on.
     Late change: `studio render my-film --from s3 --to s4 --into film_v001.mp4` draws only that part again, copies
     every other frame from the film named, and writes the next version.
 11. **Verify.** `studio verify my-film`, then look at `studio stills my-film/out/film_v001.mp4 --every 1`.
